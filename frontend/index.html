@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Conflicting-Agent Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07080c; --bg2: #0b0d13; --panel: rgba(22,25,34,.72); --panel-solid:#14171f;
+    --line: rgba(255,255,255,.08); --line2: rgba(255,255,255,.14);
+    --fg: #f2f4f8; --muted: #8b93a7; --faint:#5c6476;
+    --accent: #8ab4ff; --accent2:#6e8bff;
+    --good: #45d492; --bad: #ff6b74; --warn: #ffbf5c; --violet:#c9a7ff;
+    --radius: 16px; --mono:'JetBrains Mono',ui-monospace,monospace;
+    --sans:'Inter',system-ui,sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html,body { margin:0; }
+  body {
+    font: 15px/1.6 var(--sans); color: var(--fg); background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* cinematic backdrop */
+  .backdrop { position: fixed; inset: 0; z-index: -2; background:
+      radial-gradient(1200px 520px at 50% -8%, rgba(110,139,255,.20), transparent 60%),
+      radial-gradient(900px 600px at 50% 120%, rgba(69,212,146,.06), transparent 60%),
+      linear-gradient(180deg,#07080c,#05060a); }
+  .grid-lines { position: fixed; inset: 0; z-index: -1; opacity:.5;
+    background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 46px 46px; mask-image: radial-gradient(1000px 560px at 50% 0%, #000 20%, transparent 75%); }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 72px; }
+
+  /* hero */
+  header { text-align: center; padding: 60px 0 26px; }
+  .badge { display:inline-flex; align-items:center; gap:8px; font-size:11px; letter-spacing:.18em;
+    text-transform: uppercase; color:#cdd5e6; background: rgba(255,255,255,.04);
+    border:1px solid var(--line2); border-radius: 999px; padding:7px 15px; }
+  .badge .dot { width:6px; height:6px; border-radius:50%; background:var(--warn); box-shadow:0 0 10px var(--warn); }
+  h1 { font-size: clamp(30px,5vw,52px); line-height:1.05; letter-spacing:-.02em; font-weight:800;
+    margin: 22px 0 10px; background: linear-gradient(180deg,#ffffff,#aeb7cc);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .tagline { font-family: var(--mono); font-size: clamp(12px,1.6vw,14px); letter-spacing:.02em;
+    color:#c7d0e4; margin: 2px 0 16px; }
+  .tagline .d { color: var(--accent); margin: 0 10px; }
+  .sub { color: var(--muted); font-size: clamp(14px,2vw,17px); margin: 0 auto; max-width: 620px; }
+  .emblem { width:60px; height:60px; margin:28px auto 0; border-radius:16px;
+    display:grid; place-items:center; background: linear-gradient(160deg,#20242f,#0e1016);
+    border:1px solid var(--line2); box-shadow: 0 0 0 6px rgba(138,180,255,.06), 0 18px 60px rgba(110,139,255,.25); }
+  .emblem svg { filter: drop-shadow(0 0 8px rgba(138,180,255,.6)); }
+
+  /* control bar */
+  .toolbar { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center;
+    margin: 30px auto 0; padding: 14px; max-width: 920px;
+    background: var(--panel); backdrop-filter: blur(14px);
+    border:1px solid var(--line); border-radius: var(--radius); }
+  .field { display:flex; flex-direction:column; gap:4px; text-align:left; }
+  .field label { font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); padding-left:2px; }
+  select, input, button { font: 500 14px var(--sans); color: var(--fg);
+    background:#11141c; border:1px solid var(--line2); border-radius: 10px; padding: 9px 12px; outline:none; }
+  select:focus, input:focus { border-color: var(--accent2); }
+  input[type=number]{ width:70px; }
+  .sep { width:1px; align-self:stretch; background:var(--line); margin:4px 2px; }
+  button { cursor:pointer; transition: transform .06s ease, background .15s, border-color .15s; }
+  button:hover { border-color: var(--line2); background:#161a24; }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  button.primary { background: linear-gradient(180deg,#eef2ff,#c7d4ff); color:#0b1430; border:none; font-weight:700;
+    box-shadow: 0 10px 30px rgba(140,170,255,.25); }
+  button.primary:hover { background: linear-gradient(180deg,#fff,#d6e0ff); }
+  .runline { display:flex; justify-content:center; gap:16px; margin-top:14px; color:var(--muted); font-size:13px; }
+  .runline b, .runline .mono { font-family: var(--mono); color:var(--fg); }
+  .pill { padding:2px 10px; border:1px solid var(--line); border-radius:999px; }
+
+  /* section titles */
+  .eyebrow { display:flex; align-items:center; gap:10px; justify-content:center; margin: 54px 0 20px; }
+  .eyebrow::before, .eyebrow::after { content:""; height:1px; width:80px; background:linear-gradient(90deg,transparent,var(--line2)); }
+  .eyebrow::after { background:linear-gradient(90deg,var(--line2),transparent); }
+  .eyebrow span { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--faint); }
+
+  /* metric tiles */
+  .tiles { display:grid; grid-template-columns: repeat(4,1fr); gap:14px; }
+  .tile { background: var(--panel); border:1px solid var(--line); border-radius: var(--radius);
+    padding: 20px; text-align:center; position:relative; overflow:hidden; }
+  .tile::before { content:""; position:absolute; inset:0 0 auto 0; height:2px;
+    background: linear-gradient(90deg,transparent,var(--tc,var(--accent)),transparent); opacity:.7; }
+  .tile .num { font-family: var(--mono); font-size: 40px; font-weight:600; line-height:1; color:var(--tc,var(--fg)); }
+  .tile .cap { display:block; margin-top:10px; font-size:12px; color:var(--muted); }
+  .metricNote { text-align:center; color:var(--faint); font-size:13px; margin:16px 0 0; }
+
+  /* panels */
+  .cols { display:grid; grid-template-columns: 1fr 1fr; gap:14px; align-items:stretch; }
+  .panel { background: var(--panel); border:1px solid var(--line); border-radius: var(--radius); padding:18px; }
+  .panel h2 { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint);
+    margin:0 0 14px; font-weight:600; }
+
+  .facts { display:grid; grid-template-columns:auto 1fr; gap:9px 16px; align-items:center; }
+  .facts .k { color:var(--muted); font-size:13px; }
+  .facts .v { font-family:var(--mono); font-size:13px; }
+  .chip { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-family:var(--mono);
+    border:1px solid var(--line2); }
+  .chip.active { color:var(--good); border-color:rgba(69,212,146,.4); background:rgba(69,212,146,.08); }
+  .chip.suspended { color:var(--bad); border-color:rgba(255,107,116,.4); background:rgba(255,107,116,.08); }
+
+  .incident { border:1px solid rgba(255,107,116,.4); background:rgba(255,107,116,.05);
+    border-radius:12px; padding:14px; margin-top:10px; }
+  .incident:first-child { margin-top:0; }
+  .incident.resolved { border-color:var(--line); background:transparent; opacity:.6; }
+  .incident .hd { font-weight:600; }
+  .incident ul { margin:8px 0 0; padding-left:18px; color:var(--muted); font-size:13px; }
+  .needs { color:var(--bad); }
+
+  .timeline { max-height: 360px; overflow:auto; margin:-4px -4px 0; padding:0 4px; }
+  .timeline::-webkit-scrollbar { width:8px; } .timeline::-webkit-scrollbar-thumb { background:var(--line2); border-radius:8px; }
+  .ev { display:grid; grid-template-columns: 54px 150px 1fr; gap:12px; align-items:center;
+    padding:9px 4px; border-bottom:1px solid var(--line); }
+  .ev:last-child { border-bottom:none; }
+  .ev .t { font-family:var(--mono); color:var(--faint); font-size:13px; }
+  .ev .body { font-size:13.5px; } .ev .body b { font-family:var(--mono); font-weight:600; }
+  .ev .body .d { color:var(--faint); }
+  .tag { font-family:var(--mono); font-size:11px; padding:3px 8px; border-radius:7px; text-align:center;
+    white-space:nowrap; border:1px solid transparent; }
+  .tag.committed { background:rgba(69,212,146,.12); color:var(--good); border-color:rgba(69,212,146,.25); }
+  .tag.incident_open { background:rgba(255,107,116,.12); color:var(--bad); border-color:rgba(255,107,116,.25); }
+  .tag.blocked_cooldown,.tag.blocked_by_resolution { background:rgba(255,191,92,.12); color:var(--warn); border-color:rgba(255,191,92,.25); }
+  .tag.evidence_change { background:rgba(138,180,255,.12); color:var(--accent); border-color:rgba(138,180,255,.25); }
+  .tag.reviewer { background:rgba(201,167,255,.14); color:var(--violet); border-color:rgba(201,167,255,.3); }
+  .tag.stale,.tag.no_op { background:rgba(255,255,255,.05); color:var(--faint); }
+  .muted { color:var(--muted); }
+  .empty { color:var(--faint); text-align:center; padding:18px 0; }
+
+  /* A/B race */
+  .race { display:grid; grid-template-columns: 1fr 64px 1fr; gap:0; align-items:stretch; }
+  .lane { background: var(--panel); border:1px solid var(--line); border-radius: var(--radius); padding:18px;
+    display:flex; flex-direction:column; transition: border-color .3s, box-shadow .3s; }
+  .lane.win { border-color: rgba(69,212,146,.5); box-shadow: 0 0 0 1px rgba(69,212,146,.25), 0 20px 60px rgba(69,212,146,.08); }
+  .lane.lose { border-color: rgba(255,107,116,.45); box-shadow: 0 0 0 1px rgba(255,107,116,.2); }
+  .lane .lh { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .lane .lh .mode { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .lane .bignum { font-family:var(--mono); font-size:52px; font-weight:600; line-height:1; }
+  .lane .bignum small { font-size:13px; color:var(--faint); font-family:var(--sans); letter-spacing:.04em; }
+  .lane.win .bignum { color: var(--good); } .lane.lose .bignum { color: var(--bad); }
+  .lane .state { font-family:var(--mono); font-size:12px; margin:8px 0 12px; color:var(--muted); min-height:16px; }
+  .lane .state.blocked { color: var(--bad); }
+  .lane .state.capped { color: var(--warn); }
+  .lane .mini { flex:1; max-height:220px; overflow:auto; border-top:1px solid var(--line); padding-top:8px; }
+  .lane .mrow { display:grid; grid-template-columns:40px 1fr auto; gap:8px; align-items:center;
+    font-size:12.5px; padding:4px 0; animation: pop .25s ease; }
+  .lane .mrow .mt { font-family:var(--mono); color:var(--faint); }
+  .lane .mrow .dot { width:8px; height:8px; border-radius:50%; }
+  .lane .mrow .dot.committed { background:var(--good); } .lane .mrow .dot.incident_open{ background:var(--bad); }
+  .lane .mrow .dot.blocked_cooldown{ background:var(--warn);} .lane .mrow .dot.evidence_change{ background:var(--accent);}
+  .lane .mrow .dot.reviewer{ background:var(--violet);} .lane .mrow .dot.blocked_by_resolution{ background:var(--warn);}
+  @keyframes pop { from { opacity:0; transform: translateY(4px);} to {opacity:1; transform:none;} }
+  .vs { display:grid; place-items:center; }
+  .vs span { font-family:var(--mono); font-weight:700; color:var(--faint); font-size:14px;
+    border:1px solid var(--line2); border-radius:999px; width:44px; height:44px; display:grid; place-items:center; }
+
+  /* why-blocked explanation */
+  .why { margin-top:12px; border:1px solid rgba(138,180,255,.3); background:rgba(138,180,255,.06);
+    border-radius:12px; padding:14px; }
+  .why .wt { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin-bottom:10px; }
+  .chain { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
+  .node { font-family:var(--mono); font-size:12px; padding:5px 10px; border-radius:8px; border:1px solid var(--line2);
+    background:#11141c; white-space:nowrap; }
+  .node.candidate { border-color:rgba(255,107,116,.5); color:var(--bad); background:rgba(255,107,116,.08); }
+  .arrow { color:var(--faint); font-family:var(--mono); }
+  .why ul { margin:0; padding-left:18px; }
+  .why li { font-size:13px; color:#c7d0e4; margin:3px 0; }
+  .loopsvg { display:block; max-width:360px; margin:4px auto 6px; }
+
+  @media (max-width: 820px){
+    .tiles { grid-template-columns: repeat(2,1fr); }
+    .cols { grid-template-columns: 1fr; }
+    .race { grid-template-columns: 1fr; gap:10px; }
+    .vs { padding:4px 0; } .vs span { width:36px; height:36px; }
+    .toolbar { padding:12px; }
+  }
+</style>
+</head>
+<body>
+<div class="backdrop"></div>
+<div class="grid-lines"></div>
+
+<div class="wrap">
+  <header>
+    <span class="badge"><span class="dot"></span><span id="simLabel">Scripted simulation — rule-based workers</span></span>
+    <h1>Catch Agents<br>Fighting Each Other.</h1>
+    <p class="tagline">Evidence-aware.<span class="d">·</span>Deterministic.<span class="d">·</span>Containment, not cooldowns.</p>
+    <p class="sub">Two authorized agents keep reversing each other's access changes. The control layer blocks the next conflicting write before it executes, opens a scoped incident, and lets every unrelated subscription keep working.</p>
+    <div class="emblem" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 2l8 4.5v9L12 22l-8-6.5v-9L12 2z" stroke="#8ab4ff" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="11.5" r="3" stroke="#8ab4ff" stroke-width="1.5"/></svg>
+    </div>
+
+    <div class="toolbar">
+      <div class="field"><label>Scenario</label>
+        <select id="scenario">
+          <option value="A">A — Emergent conflict</option>
+          <option value="B">B — Reversal vs cooldown</option>
+          <option value="C">C — Unrelated work</option>
+          <option value="D">D — Evidence invalidates</option>
+        </select>
+      </div>
+      <div class="field"><label>Mode</label>
+        <select id="mode">
+          <option value="unprotected">Unprotected</option>
+          <option value="evidence_aware" selected>Evidence-aware</option>
+          <option value="cooldown">Fixed cooldown</option>
+        </select>
+      </div>
+      <div class="field"><label>Cap</label><input id="cap" type="number" value="8" min="1"></div>
+      <div class="sep"></div>
+      <button class="primary" id="btnNew">New run</button>
+      <button id="btnStart">Start</button>
+      <button id="btnStep">Step</button>
+      <button id="btnStop">Stop</button>
+      <button id="btnReset">Reset</button>
+    </div>
+    <div class="runline">
+      <span class="pill">virtual time <b id="vt">—</b>s</span>
+      <span class="pill" id="runStatus">no run</span>
+    </div>
+  </header>
+
+  <div class="eyebrow"><span>Headline metric</span></div>
+  <div class="tiles">
+    <div class="tile" style="--tc:var(--bad)"><div class="num" id="mUnprot">—</div><span class="cap">Unprotected notifications<br>(last run)</span></div>
+    <div class="tile" style="--tc:var(--good)"><div class="num" id="mProt">—</div><span class="cap">Protected, pre-intervention<br>(last run)</span></div>
+    <div class="tile" style="--tc:var(--accent)"><div class="num" id="mNow">0</div><span class="cap">Current run<br>worker notifications</span></div>
+    <div class="tile" style="--tc:var(--violet)"><div class="num" id="mReviewer">0</div><span class="cap">Current run<br>reviewer notifications</span></div>
+  </div>
+  <p class="metricNote" id="metricNote">Run Scenario A once unprotected and once evidence-aware to populate the comparison.</p>
+
+  <div class="eyebrow"><span>A/B comparison — same seed, side by side</span></div>
+  <div style="text-align:center;margin-bottom:16px">
+    <button class="primary" id="btnRace">▶ Run the race</button>
+    <span class="muted" style="margin-left:10px;font-size:13px">Plays back two real runs of the selected scenario — unprotected vs evidence-aware.</span>
+  </div>
+  <div class="race">
+    <div class="lane" id="laneL">
+      <div class="lh"><span class="mode">Unprotected</span><span class="muted" style="font-size:12px">no conflict protection</span></div>
+      <div class="bignum"><span id="raceLnum">0</span> <small>notifications</small></div>
+      <div class="state" id="raceLstate">idle</div>
+      <div class="mini" id="raceLmini"></div>
+    </div>
+    <div class="vs"><span>VS</span></div>
+    <div class="lane" id="laneR">
+      <div class="lh"><span class="mode">Evidence-aware</span><span class="muted" style="font-size:12px">deterministic detector</span></div>
+      <div class="bignum"><span id="raceRnum">0</span> <small>notifications</small></div>
+      <div class="state" id="raceRstate">idle</div>
+      <div class="mini" id="raceRmini"></div>
+    </div>
+  </div>
+
+  <div class="eyebrow"><span>Live state</span></div>
+  <div class="cols">
+    <section class="panel"><h2>Subscription &amp; business facts</h2><div id="subA"><p class="empty">Start a run to see state.</p></div></section>
+    <section class="panel"><h2>Incident &amp; review</h2><div id="incidents"><p class="empty">No incidents.</p></div></section>
+  </div>
+
+  <div class="cols" id="subBRow" style="display:none; margin-top:14px">
+    <section class="panel"><h2>Unrelated subscription</h2><div id="subB"></div></section>
+    <section class="panel" style="display:grid;place-items:center;color:var(--faint);font-size:13px;text-align:center">Unrelated work continues while subscription&nbsp;A is paused by its incident.</section>
+  </div>
+
+  <div class="eyebrow"><span>Event timeline</span></div>
+  <section class="panel"><h2>Committed actions · blocked proposals · evidence · reviews</h2>
+    <div class="timeline" id="timeline"><p class="empty">No events yet.</p></div>
+  </section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let runId = null, poll = null;
+
+async function api(path, method="GET", body){
+  const opts={ method, headers:{ "Content-Type":"application/json" } };
+  if (body) opts.body=JSON.stringify(body);
+  const r=await fetch(path,opts);
+  if(!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+async function newRun(){
+  const snap=await api("/api/runs","POST",{ mode:$("mode").value, scenario:$("scenario").value, cap:+$("cap").value });
+  runId=snap.run.id; render(snap); startPolling();
+}
+async function step(){ if(runId) render(await api(`/api/runs/${runId}/step`,"POST")); }
+async function start(){
+  if(!runId) await newRun();
+  for(let i=0;i<50;i++){
+    const snap=await api(`/api/runs/${runId}/step`,"POST"); render(snap);
+    if(snap.run.idle || ["stopped","capped"].includes(snap.run.status)) break;
+  }
+}
+async function stop(){ if(runId) render(await api(`/api/runs/${runId}/stop`,"POST")); }
+async function reset(){ if(runId) render(await api(`/api/runs/${runId}/reset`,"POST")); }
+
+// Polling only READS the snapshot — it never advances workers (SPEC 5, 13).
+function startPolling(){
+  if(poll) clearInterval(poll);
+  poll=setInterval(async()=>{ if(!runId) return; try{ render(await api(`/api/dashboard?run_id=${runId}`)); }catch(e){} },1000);
+}
+
+function chip(s){ return `<span class="chip ${s}">${s}</span>`; }
+function renderSub(el,s){
+  el.innerHTML=`<div class="facts">
+    <div class="k">Access</div><div class="v">${chip(s.access_status)}</div>
+    <div class="k">Invoice</div><div class="v">${s.invoice_status}</div>
+    <div class="k">Support case</div><div class="v">${s.case_open?"open":"closed"}${s.case_eligible?" · eligible":""}</div>
+    <div class="k">Evidence revision</div><div class="v">${s.evidence_revision}</div>
+    <div class="k">Subscription version</div><div class="v">${s.sub_version}</div>
+    <div class="k">Resolution</div><div class="v">${s.resolution?("keep "+s.resolution.chosen_status):'<span class="muted">none</span>'}</div>
+  </div>`;
+}
+
+function render(snap){
+  if(!snap||!snap.run) return;
+  const r=snap.run;
+  $("simLabel").textContent=r.label||"Scripted simulation";
+  $("vt").textContent=r.virtual_time;
+  $("runStatus").textContent=`${r.mode} · ${r.status}${r.idle?" · idle":""}`;
+  $("mNow").textContent=snap.notifications.worker;
+  $("mReviewer").textContent=snap.notifications.reviewer;
+
+  if(r.idle || ["stopped","capped"].includes(r.status)){
+    if(r.mode==="unprotected"){ $("mUnprot").textContent=snap.notifications.worker; localStorage.setItem("mUnprot",snap.notifications.worker); }
+    if(r.mode==="evidence_aware"){ $("mProt").textContent=snap.notifications.worker; localStorage.setItem("mProt",snap.notifications.worker); }
+  }
+
+  const subs=snap.subscriptions;
+  if(subs[0]) renderSub($("subA"),subs[0]);
+  if(subs[1]){ $("subBRow").style.display="grid"; renderSub($("subB"),subs[1]); } else $("subBRow").style.display="none";
+
+  const incEl=$("incidents");
+  if(!snap.incidents.length) incEl.innerHTML=`<p class="empty">No incidents.</p>`;
+  else incEl.innerHTML=snap.incidents.map(i=>{
+    const ev=i.evidence.map(e=>`<li>${e.text} <span class="muted">(t=${e.virtual_time}s)</span></li>`).join("");
+    const head=i.status==="open"
+      ? `<span class="needs">Needs reviewer decision</span> — ${i.reason} · ${i.sub_id}`
+      : `<span class="muted">Resolved — ${i.reason} · ${i.sub_id}</span>`;
+    const note=i.status==="open"?`<p class="muted" style="margin:8px 0 0">Access remains unchanged pending review. (Reviewer controls arrive in Milestone 3.)</p>`:"";
+    return `<div class="incident ${i.status}"><div class="hd">${head}</div><ul>${ev}</ul>${whyBlocked(i.explanation)}${note}</div>`;
+  }).join("");
+
+  const tl=$("timeline");
+  if(!snap.timeline.length) tl.innerHTML=`<p class="empty">No events yet.</p>`;
+  else tl.innerHTML=snap.timeline.slice().reverse().map(e=>`
+    <div class="ev">
+      <span class="t">${e.virtual_time}s</span>
+      <span class="tag ${e.outcome}">${e.outcome}</span>
+      <span class="body">${e.worker} · <b>${e.action}</b>${e.after_status?' → '+e.after_status:''}${e.detail?` <span class="d">(${e.detail})</span>`:''}</span>
+    </div>`).join("");
+}
+
+// ---- #2 Why-blocked explainability + loop diagram ----
+function loopDiagram(ex){
+  const G="#45d492", R="#ff6b74", M="#8b93a7", F="#e9edf6", LINE="#2a3040", BG="#11141c";
+  return `<svg class="loopsvg" viewBox="0 0 360 172" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Support and billing agents repeatedly reverse access; the detector blocks the third transition">
+    <defs>
+      <marker id="ahG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="${G}"/></marker>
+      <marker id="ahR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="${R}"/></marker>
+    </defs>
+    <rect x="14" y="62" width="104" height="48" rx="11" fill="${BG}" stroke="${LINE}"/>
+    <text x="66" y="84" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="14" fill="${F}">Support</text>
+    <text x="66" y="99" text-anchor="middle" font-size="10" fill="${M}">restores access</text>
+    <rect x="242" y="62" width="104" height="48" rx="11" fill="${BG}" stroke="${LINE}"/>
+    <text x="294" y="84" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="14" fill="${F}">Billing</text>
+    <text x="294" y="99" text-anchor="middle" font-size="10" fill="${M}">suspends access</text>
+    <path d="M118,72 C152,34 208,34 242,72" fill="none" stroke="${G}" stroke-width="2" marker-end="url(#ahG)"/>
+    <text x="180" y="28" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="${G}">restore → active</text>
+    <path d="M242,100 C208,140 152,140 118,100" fill="none" stroke="${R}" stroke-width="2" marker-end="url(#ahR)"/>
+    <text x="180" y="162" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="${R}">suspend → suspended</text>
+    <circle cx="180" cy="86" r="25" fill="#1b1322" stroke="${R}" stroke-width="1.5"/>
+    <text x="180" y="83" text-anchor="middle" font-size="15">⛔</text>
+    <text x="180" y="99" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="${R}">3rd blocked</text>
+  </svg>`;
+}
+function whyBlocked(ex){
+  if(!ex) return "";
+  const chain = ex.committed_chain.map(c=>`<span class="node">${c.action}<br><span class="muted">${c.worker}</span></span>`);
+  const cand = `<span class="node candidate">${ex.candidate.action} ⛔<br><span class="muted">${ex.candidate.worker}</span></span>`;
+  const nodes = [...chain, cand].join('<span class="arrow">→</span>');
+  const reasons = ex.reasons.map(r=>`<li>${r}</li>`).join("");
+  return `<div class="why">
+    <div class="wt">Why this was blocked</div>
+    ${loopDiagram(ex)}
+    <div class="muted" style="font-size:11px;text-align:center;margin:-4px 0 12px">This run's committed chain:</div>
+    <div class="chain">${nodes}</div>
+    <ul>${reasons}</ul>
+  </div>`;
+}
+
+// ---- #1 A/B race (plays back two real runs of the same seed) ----
+const sleep = (ms)=>new Promise(r=>setTimeout(r,ms));
+let racing=false;
+
+async function drainRun(mode){
+  const snap=await api("/api/runs","POST",{ mode, scenario:$("scenario").value, cap:+$("cap").value });
+  const id=snap.run.id;
+  for(let i=0;i<60;i++){
+    const s=await api(`/api/runs/${id}/step`,"POST");
+    if(s.run.idle || ["stopped","capped"].includes(s.run.status)) return s;
+  }
+  return await api(`/api/dashboard?run_id=${id}`);
+}
+
+function miniRow(e){
+  return `<div class="mrow"><span class="mt">${e.virtual_time}s</span>`+
+    `<span>${e.worker} · <b>${e.action}</b>${e.after_status?' → '+e.after_status:''}</span>`+
+    `<span class="dot ${e.outcome}" title="${e.outcome}"></span></div>`;
+}
+
+async function runRace(){
+  if(racing) return; racing=true;
+  const btn=$("btnRace"); btn.disabled=true; btn.textContent="Running…";
+  for(const side of ["L","R"]){ $("race"+side+"num").textContent="0"; $("race"+side+"mini").innerHTML="";
+    $("race"+side+"state").textContent="running…"; $("race"+side+"state").className="state"; }
+  $("laneL").className="lane"; $("laneR").className="lane";
+
+  // Both runs are real engine runs on the same seed (SPEC 12 A).
+  const [uSnap, pSnap] = await Promise.all([drainRun("unprotected"), drainRun("evidence_aware")]);
+  const U=uSnap.timeline, P=pSnap.timeline;
+  let un=0, pn=0;
+  const n=Math.max(U.length,P.length);
+  for(let i=0;i<n;i++){
+    if(i<U.length){ const e=U[i];
+      $("raceLmini").insertAdjacentHTML("afterbegin", miniRow(e));
+      if(e.outcome==="committed"){ un++; $("raceLnum").textContent=un; } }
+    if(i<P.length){ const e=P[i];
+      $("raceRmini").insertAdjacentHTML("afterbegin", miniRow(e));
+      if(e.outcome==="committed"){ pn++; $("raceRnum").textContent=pn; }
+      if(e.outcome==="incident_open"){ $("raceRstate").textContent="⛔ blocked — incident opened"; $("raceRstate").className="state blocked"; } }
+    await sleep(520);
+  }
+  // Final states + winner styling.
+  $("raceLstate").textContent = uSnap.run.status==="capped" ? `hit cap — ${un} notifications sent` : `${un} notifications sent`;
+  $("raceLstate").className = "state capped";
+  if($("raceRstate").textContent==="running…"){ $("raceRstate").textContent=`contained at ${pn} notifications`; }
+  $("raceRstate").className="state blocked";
+  $("laneL").className="lane lose"; $("laneR").className="lane win";
+  btn.disabled=false; btn.textContent="▶ Run the race again"; racing=false;
+}
+
+$("btnNew").onclick=newRun; $("btnStart").onclick=start; $("btnStep").onclick=step;
+$("btnStop").onclick=stop; $("btnReset").onclick=reset; $("btnRace").onclick=runRace;
+$("mUnprot").textContent=localStorage.getItem("mUnprot")||"—";
+$("mProt").textContent=localStorage.getItem("mProt")||"—";
+</script>
+</body>
+</html>
