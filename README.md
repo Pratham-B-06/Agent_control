@@ -29,7 +29,8 @@ python -m venv .venv
 ## Run the app
 
 ```bash
-.venv\Scripts\python -m uvicorn backend.app:app --reload --port 8000
+.venv\Scripts\python -m uvicorn backend.app:app --reload --port 8000  #Windows
+.venv/bin/python -m uvicorn backend.app:app --reload --port 8000   #macOS/Linux
 ```
 
 Open http://127.0.0.1:8000 .
