@@ -24,4 +24,3 @@ def pump(engine, run_id, sub_id):
     engine.runtime[run_id]["queue"].append((SUPPORT, sub_id))
     engine.runtime[run_id]["queue"].append((BILLING, sub_id))
     engine._drain_queue(run_id)
-    engine.conn.commit()

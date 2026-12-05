@@ -14,6 +14,3 @@ class VirtualClock:
         if t < self._t:
             raise ValueError(f"clock cannot go backward: {t} < {self._t}")
         self._t = t
-
-    def reset(self, start: int = 0) -> None:
-        self._t = start

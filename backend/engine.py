@@ -47,15 +47,21 @@ class Engine:
 
     def create_run(self, mode, scenario, seed=0, cap=8,
                    threshold=DEFAULT_THRESHOLD, cooldown=DEFAULT_COOLDOWN_SECONDS):
+        scenarios.get(scenario)  # raises KeyError before anything is written
         with self.lock:
             run_id = uuid.uuid4().hex[:12]
-            self.conn.execute(
-                "INSERT INTO runs (id, mode, scenario, seed, virtual_time, cap, "
-                "threshold, cooldown_secs, status) VALUES (?,?,?,?,0,?,?,?,'ready')",
-                (run_id, mode, scenario, seed, cap, threshold, cooldown),
-            )
-            self._seed(run_id, scenario)
-            self.conn.commit()
+            self.conn.execute("BEGIN IMMEDIATE")
+            try:
+                self.conn.execute(
+                    "INSERT INTO runs (id, mode, scenario, seed, virtual_time, cap, "
+                    "threshold, cooldown_secs, status) VALUES (?,?,?,?,0,?,?,?,'ready')",
+                    (run_id, mode, scenario, seed, cap, threshold, cooldown),
+                )
+                self._seed(run_id, scenario)
+                self.conn.commit()
+            except Exception:
+                self.conn.rollback()
+                raise
             return run_id
 
     def _seed(self, run_id, scenario):
@@ -97,23 +103,29 @@ class Engine:
         """Wipe all mock data for a run and re-seed (SPEC 7, 14)."""
         with self.lock:
             run = self._run(run_id)
-            for table in ("subscriptions", "support_cases", "invoices",
-                          "action_events", "incidents", "resolutions",
-                          "worker_observations", "notifications", "rejection_log"):
-                self.conn.execute(f"DELETE FROM {table} WHERE run_id=?", (run_id,))
-            self.conn.execute("DELETE FROM incident_evidence WHERE incident_id IN "
-                              "(SELECT id FROM incidents WHERE run_id=?)", (run_id,))
-            self.conn.execute(
-                "UPDATE runs SET status='ready', virtual_time=0 WHERE id=?", (run_id,))
-            self._seed(run_id, run["scenario"])
-            self.conn.commit()
+            self.conn.execute("BEGIN IMMEDIATE")
+            try:
+                # Evidence first: it is found through this run's incidents.
+                self.conn.execute("DELETE FROM incident_evidence WHERE incident_id IN "
+                                  "(SELECT id FROM incidents WHERE run_id=?)", (run_id,))
+                for table in ("subscriptions", "support_cases", "invoices",
+                              "action_events", "incidents", "resolutions",
+                              "worker_observations", "notifications", "rejection_log"):
+                    self.conn.execute(f"DELETE FROM {table} WHERE run_id=?", (run_id,))
+                self.conn.execute(
+                    "UPDATE runs SET status='ready', virtual_time=0 WHERE id=?", (run_id,))
+                self._seed(run_id, run["scenario"])
+                self.conn.commit()
+            except Exception:
+                self.conn.rollback()
+                raise
 
     def stop(self, run_id):
         with self.lock:
+            self._run(run_id)
             self.conn.execute(
                 "UPDATE runs SET status='stopped' WHERE id=? AND status != 'capped'",
                 (run_id,))
-            self.conn.commit()
 
     # ---- stepping ------------------------------------------------------
 
@@ -135,7 +147,6 @@ class Engine:
             self._drain_queue(run_id)
             self.conn.execute(
                 "UPDATE runs SET virtual_time=? WHERE id=?", (self.clock.now, run_id))
-            self.conn.commit()
             return self.snapshot(run_id)
 
     def _deliver_schedule_batch(self, run_id):
@@ -263,7 +274,9 @@ class Engine:
                 self.conn.commit()
                 return "capped"
 
-            decision = self._protection_decision(run, sub, worker, action)
+            # One read of the chain feeds both the decision and its explanation.
+            chain = self._current_chain(run, sub)
+            decision = self._protection_decision(run, sub, worker, action, chain)
 
             if decision == "allow":
                 self.conn.execute(
@@ -284,7 +297,7 @@ class Engine:
 
             # Blocked.
             if run["mode"] == EVIDENCE_AWARE:
-                explanation = self._conflict_explanation(run, sub, worker, action)
+                explanation = self._conflict_explanation(run, sub, worker, action, chain)
                 incident_id = self._open_or_reuse_incident(
                     run_id, sub_id, "agent_conflict",
                     f"Blocked alternating {action} ({worker}) — {explanation['headline']}",
@@ -304,13 +317,16 @@ class Engine:
             self.conn.rollback()
             raise
 
-    def _conflict_explanation(self, run, sub, worker, action):
-        """Plain-language, auditable reason for a detector block (SPEC 10)."""
+    def _current_chain(self, run, sub):
+        """Committed (worker, action) pairs for the current evidence revision (SPEC 10)."""
         rows = self.conn.execute(
             "SELECT worker, action FROM action_events WHERE run_id=? AND sub_id=? "
             "AND outcome='committed' AND evidence_revision=? ORDER BY id",
             (run["id"], sub["id"], sub["evidence_revision"])).fetchall()
-        transitions = [(r["worker"], r["action"]) for r in rows]
+        return [(r["worker"], r["action"]) for r in rows]
+
+    def _conflict_explanation(self, run, sub, worker, action, transitions):
+        """Plain-language, auditable reason for a detector block (SPEC 10)."""
         suffix = alternating_suffix_len(transitions)
         chain = [{"worker": w, "action": a} for (w, a) in transitions[len(transitions) - suffix:]]
         reached = suffix + 1
@@ -338,7 +354,7 @@ class Engine:
             ],
         }
 
-    def _protection_decision(self, run, sub, worker, action):
+    def _protection_decision(self, run, sub, worker, action, transitions):
         mode = run["mode"]
         if mode == UNPROTECTED:
             return "allow"
@@ -348,11 +364,6 @@ class Engine:
                 "sub_id=? AND outcome='committed'", (run["id"], sub["id"])).fetchone()["t"]
             return cooldown_decision(self.clock.now, last, run["cooldown_secs"])
         if mode == EVIDENCE_AWARE:
-            rows = self.conn.execute(
-                "SELECT worker, action FROM action_events WHERE run_id=? AND sub_id=? "
-                "AND outcome='committed' AND evidence_revision=? ORDER BY id",
-                (run["id"], sub["id"], sub["evidence_revision"])).fetchall()
-            transitions = [(r["worker"], r["action"]) for r in rows]
             return detector_decision(transitions, worker, action, run["threshold"])
         return "allow"
 
@@ -404,7 +415,6 @@ class Engine:
                     self._enqueue_both(run_id, sub_id)
                 if not _locked:  # direct trusted-fact call: process the woken workers now
                     self._drain_queue(run_id)
-                    self.conn.commit()
                 return {"changed": True, "incident": result_incident}
             except Exception:
                 self.conn.rollback()
@@ -503,7 +513,6 @@ class Engine:
             # Wake workers so a contradicting proposal is rejected once (SPEC 11).
             self._enqueue_both(run_id, sub_id)
             self._drain_queue(run_id)
-            self.conn.commit()
             return self.snapshot(run_id)
 
     # ---- small helpers -------------------------------------------------

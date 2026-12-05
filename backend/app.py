@@ -5,15 +5,17 @@ an internal service, not a public endpoint.
 """
 
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .engine import Engine
 
 app = FastAPI(title="Conflicting-Agent Control")
-engine = Engine("app.db")
+# In-memory: run queues and clocks live in memory too, so a restart starts a clean demo (SPEC 6).
+engine = Engine(":memory:")
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend" / "index.html"
 
@@ -22,12 +24,12 @@ STATE = {"current_run": None}
 
 
 class CreateRun(BaseModel):
-    mode: str
-    scenario: str
+    mode: Literal["unprotected", "cooldown", "evidence_aware"]
+    scenario: Literal["A", "B", "C", "D"]
     seed: int = 0
-    cap: int = 8
-    threshold: int = 3
-    cooldown: int = 30
+    cap: int = Field(8, ge=1)
+    threshold: int = Field(3, ge=2)
+    cooldown: int = Field(30, ge=0)
 
 
 class Evidence(BaseModel):
@@ -77,14 +79,20 @@ def step(run_id: str):
 
 @app.post("/api/runs/{run_id}/stop")
 def stop(run_id: str):
-    engine.stop(run_id)
-    return engine.snapshot(run_id)
+    try:
+        engine.stop(run_id)
+        return engine.snapshot(run_id)
+    except KeyError:
+        raise HTTPException(404, "no such run")
 
 
 @app.post("/api/runs/{run_id}/reset")
 def reset(run_id: str):
-    engine.reset(run_id)
-    return engine.snapshot(run_id)
+    try:
+        engine.reset(run_id)
+        return engine.snapshot(run_id)
+    except KeyError:
+        raise HTTPException(404, "no such run")
 
 
 @app.post("/api/runs/{run_id}/evidence")

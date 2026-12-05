@@ -193,3 +193,36 @@ def test_stop_halts_run(engine):
     snap = engine.step(run)
     assert snap["run"]["status"] == "stopped"
     assert [e["virtual_time"] for e in snap["timeline"]] == [0]
+
+
+# Audit fixes: input validation, unknown runs, reset cleanup.
+def test_api_rejects_bad_run_input(monkeypatch):
+    monkeypatch.setattr(app_module, "engine", Engine(":memory:"))
+    client = TestClient(app_module.app)
+    for body in ({"mode": "evidence-aware", "scenario": "A"},      # typo would mean unprotected
+                 {"mode": EVIDENCE_AWARE, "scenario": "Z"},
+                 {"mode": EVIDENCE_AWARE, "scenario": "A", "cap": 0},
+                 {"mode": EVIDENCE_AWARE, "scenario": "A", "threshold": 0}):
+        assert client.post("/api/runs", json=body).status_code == 422, body
+    assert app_module.engine.conn.execute("SELECT COUNT(*) FROM runs").fetchone()[0] == 0
+
+
+def test_unknown_scenario_leaves_no_run(engine):
+    with pytest.raises(KeyError):
+        engine.create_run(EVIDENCE_AWARE, "Z")
+    assert engine.conn.execute("SELECT COUNT(*) FROM runs").fetchone()[0] == 0
+
+
+def test_stop_and_reset_unknown_run_404(monkeypatch):
+    monkeypatch.setattr(app_module, "engine", Engine(":memory:"))
+    client = TestClient(app_module.app)
+    assert client.post("/api/runs/nope/stop").status_code == 404
+    assert client.post("/api/runs/nope/reset").status_code == 404
+
+
+def test_reset_removes_incident_evidence(engine):
+    run = engine.create_run(EVIDENCE_AWARE, "A", threshold=3)
+    run_to_idle(engine, run)
+    engine.reset(run)
+    assert engine.conn.execute("SELECT COUNT(*) FROM incident_evidence").fetchone()[0] == 0
+    assert engine.snapshot(run)["incidents"] == []

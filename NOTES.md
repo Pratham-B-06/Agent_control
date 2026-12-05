@@ -113,3 +113,17 @@ three consecutive runs. Regressions found and fixed:
 - **Mobile timeline clipped.** At ≤820px timeline rows stack and wrap.
 - **Limitations panel** added at the bottom of the page (SPEC §18 step 8, §19), so the
   demo's limitations are on screen rather than in a separate slide.
+
+## Audit fixes
+
+- **Input validation at the API.** `mode` and `scenario` are fixed choices; `cap ≥ 1`,
+  `threshold ≥ 2` (1 would block every first change), `cooldown ≥ 0`. A typo such as
+  `evidence-aware` used to fall through to "allow" and run unprotected; it now returns 422.
+- **create_run and reset are single transactions.** The connection is in autocommit mode,
+  so these now use `BEGIN IMMEDIATE … COMMIT` like the gateway; a bad scenario leaves no run.
+  No-op `commit()` calls outside a transaction were removed.
+- **Reset deletes incident evidence before incidents** (it is found through them).
+- **In-memory database.** Run queues and clocks were already in memory, so a file DB only
+  kept runs that could no longer step after a restart (SPEC §6: reset on restart).
+  The server now uses `:memory:`; a restart is a clean demo and nothing grows on disk.
+- **Pinned dependencies** in `requirements.txt` (verified in a fresh venv).
