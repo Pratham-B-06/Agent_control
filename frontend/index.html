@@ -9,15 +9,18 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg:#eef0f3; --surface:#ffffff; --sunken:#f6f7f9;
-    --ink:#14161b; --ink2:#454b57; --ink3:#767c88;
-    --line:#e1e4e9; --line2:#c9ced6;
+    /* Palette: YInMn blue #2E4C8C, Old Lace #FFF3E1, Red #FA2D1A. */
+    --bg:#fff3e1; --surface:#fffaf2; --sunken:#fbebd3;
+    --ink:#1b2440; --ink2:#4b5470; --ink3:#636778;
+    --line:#efdfc6; --line2:#dcc7a6;
+    --blue:#2e4c8c; --blue-bg:#e6ebf5;
+    --red:#fa2d1a;                       /* large marks, borders, fills */
     /* Colour encodes who acted; red is reserved for blocks. */
-    --support:#0e7490; --support-bg:#e3f3f7;
-    --billing:#b45309; --billing-bg:#fbefe1;
-    --evidence:#6d4fd6; --evidence-bg:#efebfc;
-    --block:#c8102e; --block-bg:#fdecee;
-    --ok:#15803d; --ok-bg:#e6f4ea;
+    --support:#2e4c8c; --support-bg:#e6ebf5;
+    --billing:#8a5a12; --billing-bg:#f8e7c9;
+    --evidence:#4b5470; --evidence-bg:#f3e2c5;
+    --block:#c41d0c; --block-bg:#ffe3dc;  /* deeper red: readable as small text on Old Lace */
+    --ok:#2e4c8c; --ok-bg:#e6ebf5;
     --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
     --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
     --r:10px;
@@ -42,8 +45,8 @@
   .hero p.claim { font-size:clamp(28px,3.6vw,44px); line-height:1.18; font-weight:500; letter-spacing:-.022em;
     margin:0; max-width:24ch; text-wrap:balance; }
   .hero .n { font-family:var(--mono); font-weight:600; padding:0 .08em; }
-  .hero .n.bad { color:var(--block); } .hero .n.good { color:var(--ok); }
-  .hero aside { font-size:14px; color:var(--ink2); border-left:2px solid var(--ink); padding-left:16px; }
+  .hero .n.bad { color:var(--red); } .hero .n.good { color:var(--ok); }
+  .hero aside { font-size:14px; color:var(--ink2); border-left:3px solid var(--red); padding-left:16px; }
   .hero aside p { margin:0 0 8px; }
   .metricNote { color:var(--ink3); font-size:13px; }
 
@@ -54,26 +57,26 @@
   /* Controls */
   select, input, button { font:500 14px var(--sans); color:var(--ink); background:var(--surface);
     border:1px solid var(--line2); border-radius:8px; padding:8px 12px; outline:none; }
-  select:focus-visible, input:focus-visible, button:focus-visible { outline:2px solid var(--support); outline-offset:1px; }
+  select:focus-visible, input:focus-visible, button:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
   input[type=number] { width:68px; font-family:var(--mono); }
   button { cursor:pointer; transition:background .12s, border-color .12s; }
   button:hover { background:var(--sunken); border-color:var(--ink3); }
   button:disabled { opacity:.45; cursor:not-allowed; }
-  button.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
-  button.primary:hover { background:#2a2e37; }
+  button.primary { background:var(--blue); color:#fff3e1; border-color:var(--blue); }
+  button.primary:hover { background:#243d73; }
 
   /* Race */
   .race-wrap { margin-bottom:48px; }
   .race { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
   .lane { background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:18px 20px;
     display:flex; flex-direction:column; transition:border-color .3s; }
-  .lane.win { border-color:var(--ok); } .lane.lose { border-color:var(--block); }
+  .lane.win { border-color:var(--ok); } .lane.lose { border-color:var(--red); }
   .lane .lh { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
   .lane .mode { font-weight:600; }
   .lane .lh .muted { font-size:13px; }
   .lane .bignum { font-family:var(--mono); font-size:48px; font-weight:600; line-height:1; margin-top:14px; }
   .lane .bignum small { font:400 14px var(--sans); color:var(--ink3); margin-left:6px; }
-  .lane.win .bignum { color:var(--ok); } .lane.lose .bignum { color:var(--block); }
+  .lane.win .bignum { color:var(--ok); } .lane.lose .bignum { color:var(--red); }
   .lane .state { font-size:13px; color:var(--ink2); margin:8px 0 12px; min-height:20px; }
   .lane .state.blocked { color:var(--block); font-weight:500; } .lane .state.capped { color:var(--block); }
   .lane .mini { flex:1; height:200px; overflow:auto; border-top:1px solid var(--line); padding-top:6px; }
@@ -81,7 +84,7 @@
     animation:pop .25s ease; }
   .mrow .mt { font-family:var(--mono); color:var(--ink3); font-size:12px; }
   .mrow .dot { width:8px; height:8px; border-radius:50%; background:var(--line2); }
-  .mrow .dot.incident_open, .mrow .dot.blocked_cooldown, .mrow .dot.blocked_by_resolution { background:var(--block); }
+  .mrow .dot.incident_open, .mrow .dot.blocked_cooldown, .mrow .dot.blocked_by_resolution { background:var(--red); }
   .mrow .dot.committed { background:var(--ink); } .mrow .dot.evidence_change { background:var(--evidence); }
   @keyframes pop { from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:none; } }
 
@@ -116,8 +119,8 @@
   .facts .v { font-size:14px; }
   .facts .v.num { font-family:var(--mono); }
   .chip { display:inline-block; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:500; border:1px solid; }
-  .chip.active { color:var(--ok); background:var(--ok-bg); border-color:#b6dcc2; }
-  .chip.suspended { color:var(--block); background:var(--block-bg); border-color:#f3b9c1; }
+  .chip.active { color:var(--blue); background:var(--blue-bg); border-color:#b3c0de; }
+  .chip.suspended { color:var(--block); background:var(--block-bg); border-color:#f7b0a5; }
   .evbar { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:14px; border-top:1px dashed var(--line2); }
   .evbar .lbl { width:100%; font-size:13px; color:var(--ink2); }
   .evbar select { flex:1 1 130px; min-width:0; }
@@ -125,7 +128,7 @@
   /* Incident */
   .incident { border:1px solid var(--line); border-radius:8px; padding:16px; }
   .incident + .incident { margin-top:12px; }
-  .incident.open { border:1px solid var(--block); box-shadow:inset 4px 0 0 var(--block); }
+  .incident.open { border:1px solid var(--red); box-shadow:inset 4px 0 0 var(--red); }
   .incident.resolved { background:var(--sunken); color:var(--ink2); padding:10px 14px; }
   .incident.resolved ul, .incident.resolved .why { display:none; }
   .incident .hd { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:baseline; }
@@ -167,10 +170,10 @@
   .tag { font-family:var(--mono); font-size:12px; padding:2px 8px; border-radius:5px; text-align:center; white-space:nowrap;
     border:1px solid var(--line2); color:var(--ink2); background:var(--surface); }
   .tag.committed { color:var(--ink); }
-  .tag.incident_open { background:var(--block); border-color:var(--block); color:#fff; }
+  .tag.incident_open { background:var(--block); border-color:var(--block); color:#fff3e1; }
   .tag.blocked_cooldown, .tag.blocked_by_resolution { color:var(--block); border-color:var(--block); }
-  .tag.evidence_change { color:var(--evidence); background:var(--evidence-bg); border-color:#d4c9f6; }
-  .tag.reviewer { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .tag.evidence_change { color:var(--ink); background:var(--evidence-bg); border-color:var(--line2); }
+  .tag.reviewer { background:var(--blue); border-color:var(--blue); color:#fff3e1; }
   .tag.stale, .tag.no_op { color:var(--ink3); border-style:dashed; }
 
   /* Limitations */
@@ -201,9 +204,9 @@
   <div class="top">
     <div class="brand">
       <svg class="mark" viewBox="0 0 30 30" aria-hidden="true">
-        <path d="M5 11a10 10 0 0 1 17-5" fill="none" stroke="#0e7490" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M25 19a10 10 0 0 1-17 5" fill="none" stroke="#b45309" stroke-width="2.4" stroke-linecap="round"/>
-        <rect x="11" y="11" width="8" height="8" rx="1.5" fill="#c8102e"/>
+        <path d="M5 11a10 10 0 0 1 17-5" fill="none" stroke="#2e4c8c" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M25 19a10 10 0 0 1-17 5" fill="none" stroke="#8a5a12" stroke-width="2.4" stroke-linecap="round"/>
+        <rect x="11" y="11" width="8" height="8" rx="1.5" fill="#fa2d1a"/>
       </svg>
       <h1>Conflicting-Agent Control</h1>
     </div>
@@ -453,7 +456,7 @@ function render(snap){
 
 // ---- #2 Why-blocked explainability + loop diagram ----
 function loopDiagram(ex){
-  const G="#0e7490", R="#b45309", X="#c8102e", M="#767c88", F="#14161b", LINE="#c9ced6", BG="#ffffff";
+  const G="#2e4c8c", R="#8a5a12", X="#fa2d1a", M="#7f8396", F="#1b2440", LINE="#dcc7a6", BG="#fffaf2";
   return `<svg class="loopsvg" viewBox="0 0 360 172" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Support and billing agents repeatedly reverse access; the detector blocks the third transition">
     <defs>
       <marker id="ahG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="${G}"/></marker>
@@ -470,8 +473,8 @@ function loopDiagram(ex){
     <path d="M242,100 C208,140 152,140 118,100" fill="none" stroke="${R}" stroke-width="2" marker-end="url(#ahR)"/>
     <text x="180" y="162" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="${R}">suspend → suspended</text>
     <circle cx="180" cy="86" r="27" fill="${X}"/>
-    <text x="180" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">3rd</text>
-    <text x="180" y="98" text-anchor="middle" font-size="10" fill="#fff">blocked</text>
+    <text x="180" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#fff3e1">3rd</text>
+    <text x="180" y="98" text-anchor="middle" font-size="10" fill="#fff3e1">blocked</text>
   </svg>`;
 }
 function whyBlocked(ex){
