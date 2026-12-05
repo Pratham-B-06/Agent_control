@@ -2,7 +2,7 @@
 ## Final Hackathon Idea and Implementation Plan
 
 **Problem statement:** PS 2.1 — AI Agent Safety and Control  
-**Status:** Finalized specification. The application and tests have not been implemented.  
+**Status:** Finalized specification. Milestones 1–3 are implemented and tested; Milestone 4 (verification) is in progress — see README.md.  
 **Scope:** A small, event-driven simulation with two rule-based agents and one dashboard.  
 **Relationship to earlier documents:** This document supersedes the earlier implementation plan and incorporates the settled design decisions.  
 **Delivery assumptions:** A 12–48-hour hackathon is the planning context, not a delivery guarantee; team size and experience remain unknown.

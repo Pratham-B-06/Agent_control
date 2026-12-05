@@ -1,7 +1,9 @@
 # Rules
 - `SPEC.md` is the source of truth. Re-read the relevant section before implementing it.
 - Stack is fixed: Python, FastAPI, SQLite, one vanilla HTML/JS/CSS page, pytest. No frameworks, no extra services.
-- Do not add anything listed under "Leave out" (SPEC §3) or optional extensions (§19).
+- Do not add anything listed under "Leave out" (SPEC §3).
+- Optional extensions (SPEC §19) are allowed only once the SPEC §20 Definition of Done is met, and only behind the existing gateway; the scripted workers stay the default demo.
+- Browser checks (SPEC §17) may be driven by a throwaway script kept outside the repo; do not commit a browser-test suite.
 - Tests first for core logic (SPEC §15). Run `pytest` after every change and report pass/fail counts.
 - Workers never write to the DB directly; every write goes through the action gateway.
 - Dashboard polling must never trigger worker actions.
