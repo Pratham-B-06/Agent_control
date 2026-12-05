@@ -11,146 +11,136 @@
   :root {
     /* Palette: YInMn blue #2E4C8C, Old Lace #FFF3E1, Red #FA2D1A. */
     --bg:#fff3e1; --surface:#fffaf2; --sunken:#fbebd3;
-    --ink:#1b2440; --ink2:#4b5470; --ink3:#636778;
+    --ink:#1b2440; --ink2:#454e6a; --ink3:#5f6475;
     --line:#efdfc6; --line2:#dcc7a6;
     --blue:#2e4c8c; --blue-bg:#e6ebf5;
-    --red:#fa2d1a;                       /* large marks, borders, fills */
+    --red:#fa2d1a;                        /* large marks, borders, fills */
+    --block:#c41d0c; --block-bg:#ffe3dc;  /* deeper red: readable as small text */
     /* Colour encodes who acted; red is reserved for blocks. */
-    --support:#2e4c8c; --support-bg:#e6ebf5;
-    --billing:#8a5a12; --billing-bg:#f8e7c9;
-    --evidence:#4b5470; --evidence-bg:#f3e2c5;
-    --block:#c41d0c; --block-bg:#ffe3dc;  /* deeper red: readable as small text on Old Lace */
-    --ok:#2e4c8c; --ok-bg:#e6ebf5;
+    --support:#2e4c8c; --billing:#8a5a12; --evidence:#454e6a;
     --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
     --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
-    --r:10px;
+    --r:14px;
   }
   * { box-sizing:border-box; }
   html,body { margin:0; }
-  body { font:15px/1.55 var(--sans); color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; }
-  .wrap { max-width:1200px; margin:0 auto; padding:0 24px 64px; }
-  code { font-family:var(--mono); font-size:.92em; }
+  body { font:17px/1.6 var(--sans); color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 32px 96px; }
+  code { font-family:var(--mono); font-size:.9em; }
+  h2 { font-size:22px; font-weight:600; letter-spacing:-.01em; margin:0; }
+  .muted { color:var(--ink3); }
+  .empty { color:var(--ink3); margin:0; padding:8px 0; }
+  .err { color:var(--block); font-size:15px; margin:8px 0 0; min-height:1.3em; }
 
   /* Top bar */
-  .top { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:18px 0;
-    border-bottom:1px solid var(--line2); }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:22px 0; }
   .brand { display:flex; align-items:center; gap:12px; }
-  .mark { width:30px; height:30px; flex:none; }
-  .brand h1 { font-size:17px; font-weight:600; margin:0; letter-spacing:-.01em; }
-  .simlabel { font-size:13px; color:var(--ink2); border:1px solid var(--line2); border-radius:6px;
-    padding:4px 10px; background:var(--surface); }
+  .mark { width:32px; height:32px; flex:none; }
+  .brand h1 { font-size:19px; font-weight:600; margin:0; }
+  .simlabel { font-size:14px; color:var(--ink2); }
 
-  /* Headline result, stated as a sentence */
-  .hero { padding:56px 0 40px; display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:48px; align-items:end; }
-  .hero p.claim { font-size:clamp(28px,3.6vw,44px); line-height:1.18; font-weight:500; letter-spacing:-.022em;
-    margin:0; max-width:24ch; text-wrap:balance; }
-  .hero .n { font-family:var(--mono); font-weight:600; padding:0 .08em; }
-  .hero .n.bad { color:var(--red); } .hero .n.good { color:var(--ok); }
-  .hero aside { font-size:14px; color:var(--ink2); border-left:3px solid var(--red); padding-left:16px; }
-  .hero aside p { margin:0 0 8px; }
-  .metricNote { color:var(--ink3); font-size:13px; }
+  /* Hero: the measured result, as a sentence */
+  .hero { padding:72px 0 88px; max-width:860px; }
+  .hero .claim { font-size:clamp(34px,4.6vw,56px); line-height:1.12; font-weight:500; letter-spacing:-.025em; margin:0; text-wrap:balance; }
+  .hero .n { font-family:var(--mono); font-weight:600; }
+  .hero .n.bad { color:var(--red); } .hero .n.good { color:var(--blue); }
+  .hero .lede { font-size:19px; color:var(--ink2); margin:28px 0 0; max-width:620px; }
+  .metricNote { font-size:15px; color:var(--ink3); margin:12px 0 0; }
 
-  h2 { font-size:15px; font-weight:600; margin:0; letter-spacing:-.005em; }
-  .section-head { display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; margin:0 0 14px; }
-  .section-head p { margin:0; color:var(--ink2); font-size:14px; }
+  section.block { margin-bottom:96px; }
+  .block-head { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap; margin-bottom:24px; }
+  .block-head p { margin:6px 0 0; color:var(--ink2); font-size:16px; }
 
   /* Controls */
-  select, input, button { font:500 14px var(--sans); color:var(--ink); background:var(--surface);
-    border:1px solid var(--line2); border-radius:8px; padding:8px 12px; outline:none; }
-  select:focus-visible, input:focus-visible, button:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
-  input[type=number] { width:68px; font-family:var(--mono); }
+  select, input, button { font:500 16px var(--sans); color:var(--ink); background:var(--surface);
+    border:1px solid var(--line2); border-radius:10px; padding:10px 14px; min-height:44px; outline:none; }
+  select:focus-visible, input:focus-visible, button:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  input[type=number] { width:76px; font-family:var(--mono); }
   button { cursor:pointer; transition:background .12s, border-color .12s; }
   button:hover { background:var(--sunken); border-color:var(--ink3); }
   button:disabled { opacity:.45; cursor:not-allowed; }
-  button.primary { background:var(--blue); color:#fff3e1; border-color:var(--blue); }
+  button.primary { background:var(--blue); color:#fff3e1; border-color:var(--blue); font-weight:600; }
   button.primary:hover { background:#243d73; }
 
   /* Race */
-  .race-wrap { margin-bottom:48px; }
-  .race { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  .lane { background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:18px 20px;
+  .race { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .lane { background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:28px;
     display:flex; flex-direction:column; transition:border-color .3s; }
-  .lane.win { border-color:var(--ok); } .lane.lose { border-color:var(--red); }
-  .lane .lh { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
-  .lane .mode { font-weight:600; }
-  .lane .lh .muted { font-size:13px; }
-  .lane .bignum { font-family:var(--mono); font-size:48px; font-weight:600; line-height:1; margin-top:14px; }
-  .lane .bignum small { font:400 14px var(--sans); color:var(--ink3); margin-left:6px; }
-  .lane.win .bignum { color:var(--ok); } .lane.lose .bignum { color:var(--red); }
-  .lane .state { font-size:13px; color:var(--ink2); margin:8px 0 12px; min-height:20px; }
-  .lane .state.blocked { color:var(--block); font-weight:500; } .lane .state.capped { color:var(--block); }
-  .lane .mini { flex:1; height:200px; overflow:auto; border-top:1px solid var(--line); padding-top:6px; }
-  .mrow { display:grid; grid-template-columns:34px 1fr 10px; gap:8px; align-items:center; font-size:13px; padding:4px 0;
-    animation:pop .25s ease; }
-  .mrow .mt { font-family:var(--mono); color:var(--ink3); font-size:12px; }
-  .mrow .dot { width:8px; height:8px; border-radius:50%; background:var(--line2); }
+  .lane.win { border:2px solid var(--blue); } .lane.lose { border:2px solid var(--red); }
+  .lane .mode { font-size:18px; font-weight:600; }
+  .lane .bignum { font-family:var(--mono); font-size:64px; font-weight:600; line-height:1; margin-top:18px; }
+  .lane .bignum small { font:400 17px var(--sans); color:var(--ink3); margin-left:10px; }
+  .lane.win .bignum { color:var(--blue); } .lane.lose .bignum { color:var(--red); }
+  .lane .state { font-size:16px; color:var(--ink2); margin:12px 0 18px; min-height:26px; }
+  .lane .state.blocked, .lane .state.capped { color:var(--block); font-weight:500; }
+  .lane .mini { height:236px; overflow:auto; border-top:1px solid var(--line); padding-top:8px; }
+  .mrow { display:grid; grid-template-columns:1fr 12px; gap:12px; align-items:center; font-size:15px; padding:5px 0; animation:pop .25s ease; }
+  .mrow .mt { display:none; }  /* every race event happens at t=0; the time column was noise */
+  .mrow .dot { width:9px; height:9px; border-radius:50%; background:var(--ink); }
   .mrow .dot.incident_open, .mrow .dot.blocked_cooldown, .mrow .dot.blocked_by_resolution { background:var(--red); }
-  .mrow .dot.committed { background:var(--ink); } .mrow .dot.evidence_change { background:var(--evidence); }
+  .mrow .dot.evidence_change { background:var(--line2); }
   @keyframes pop { from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:none; } }
 
-  /* Live console */
-  .console-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap;
-    border-top:1px solid var(--line2); padding-top:28px; margin-bottom:14px; }
-  .toolbar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:end; gap:10px;
-    background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:12px 14px;
-    box-shadow:0 1px 0 var(--line); }
-  .field { display:flex; flex-direction:column; gap:3px; }
-  .field label { font-size:12px; color:var(--ink3); }
-  .btns { display:flex; gap:6px; flex-wrap:wrap; }
-  .status { margin-left:auto; display:flex; gap:18px; align-items:end; font-size:13px; color:var(--ink2); flex-wrap:wrap; }
+  /* Console */
+  .toolbar { display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px; background:var(--surface);
+    border:1px solid var(--line); border-radius:var(--r); padding:20px 24px; }
+  .field { display:flex; flex-direction:column; gap:6px; }
+  .field label { font-size:14px; color:var(--ink2); }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; margin-left:auto; }
+  .status { display:flex; flex-wrap:wrap; gap:8px 28px; margin:14px 4px 0; font-size:15px; color:var(--ink2); }
   .status b { font-family:var(--mono); color:var(--ink); font-weight:600; }
-  .status .stat { display:flex; flex-direction:column; gap:1px; }
-  .status .stat span:first-child { font-size:12px; color:var(--ink3); }
-  #runStatus { font-family:var(--mono); color:var(--ink); }
-  .err { color:var(--block); font-size:13px; margin:6px 0 0; min-height:1.2em; }
+  #runStatus { color:var(--ink); font-weight:500; }
 
-  .console { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:16px; margin-top:6px; align-items:start; }
-  .stack { display:grid; gap:16px; }
-  .panel { background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:18px 20px; }
-  .panel > h2 { margin-bottom:14px; }
-  .muted { color:var(--ink3); }
-  .empty { color:var(--ink3); padding:10px 0; margin:0; }
+  .console { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:24px; margin-top:28px; align-items:start; }
+  .stack { display:grid; gap:24px; }
+  .panel { background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:28px; }
+  .panel > h2, .panel-title { font-size:18px; font-weight:600; margin:0 0 18px; }
 
   /* Subscription card */
-  .sub-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
-  .sub-head .name { font-weight:600; }
-  .facts { display:grid; grid-template-columns:auto 1fr; gap:6px 16px; margin:0; }
-  .facts .k { color:var(--ink2); font-size:14px; }
-  .facts .v { font-size:14px; }
-  .facts .v.num { font-family:var(--mono); }
-  .chip { display:inline-block; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:500; border:1px solid; }
-  .chip.active { color:var(--blue); background:var(--blue-bg); border-color:#b3c0de; }
-  .chip.suspended { color:var(--block); background:var(--block-bg); border-color:#f7b0a5; }
-  .evbar { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:14px; border-top:1px dashed var(--line2); }
-  .evbar .lbl { width:100%; font-size:13px; color:var(--ink2); }
-  .evbar select { flex:1 1 130px; min-width:0; }
+  .sub-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
+  .sub-head .name { font-size:18px; font-weight:600; }
+  .facts { display:grid; grid-template-columns:auto 1fr; gap:10px 20px; margin:0; }
+  .facts dt { color:var(--ink2); } .facts dd { margin:0; }
+  .tech { margin-top:14px; font-size:14px; color:var(--ink3); }
+  .tech b { font-family:var(--mono); font-weight:500; color:var(--ink2); }
+  .chip { display:inline-block; padding:3px 12px; border-radius:999px; font-size:15px; font-weight:500; }
+  .chip.active { color:var(--blue); background:var(--blue-bg); }
+  .chip.suspended { color:var(--block); background:var(--block-bg); }
+  .evbar { display:grid; grid-template-columns:1fr; gap:10px; margin-top:24px; padding-top:22px; border-top:1px solid var(--line); }
+  .evbar .lbl { grid-column:1 / -1; font-size:15px; font-weight:600; }
+  .evbar select { min-width:0; width:100%; }
+  .evbar button { justify-self:start; padding-inline:24px; }
 
   /* Incident */
-  .incident { border:1px solid var(--line); border-radius:8px; padding:16px; }
-  .incident + .incident { margin-top:12px; }
-  .incident.open { border:1px solid var(--red); box-shadow:inset 4px 0 0 var(--red); }
-  .incident.resolved { background:var(--sunken); color:var(--ink2); padding:10px 14px; }
+  .incident { border-radius:12px; }
+  .incident + .incident { margin-top:16px; }
+  .incident.open { border:2px solid var(--red); padding:24px; }
+  .incident.resolved { background:var(--sunken); color:var(--ink2); padding:12px 18px; font-size:15px; }
   .incident.resolved ul, .incident.resolved .why { display:none; }
-  .incident .hd { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:baseline; }
-  .needs { color:var(--block); font-weight:600; font-size:17px; }
-  .inc-meta { color:var(--ink2); font-size:14px; }
-  .incident ul { margin:10px 0 0; padding-left:18px; color:var(--ink2); font-size:14px; }
-  .resolve { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
-  .resolve input { flex:1 1 200px; min-width:0; }
+  .incident .hd { display:flex; flex-direction:column; gap:4px; }
+  .needs { color:var(--block); font-weight:600; font-size:22px; letter-spacing:-.01em; }
+  .inc-meta { color:var(--ink2); font-size:15px; }
+  .incident ul { margin:16px 0 0; padding-left:20px; color:var(--ink2); }
+  .incident ul li { margin-bottom:4px; }
+  .decide { margin-top:22px; padding-top:20px; border-top:1px solid var(--line); }
+  .decide p { margin:0 0 12px; }
+  .resolve { display:grid; grid-template-columns:1fr auto auto; gap:10px; }
+  .resolve input { min-width:0; }
 
-  .why { margin-top:14px; background:var(--sunken); border-radius:8px; padding:14px 16px; }
-  .why .wt { font-weight:600; font-size:14px; margin-bottom:6px; }
-  .loopsvg { display:block; max-width:380px; margin:0 auto 6px; }
-  .chain { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0 12px; }
-  .node { font-family:var(--mono); font-size:12.5px; padding:4px 9px; border-radius:6px; border:1px solid var(--line2);
+  details.why { margin-top:18px; border:1px solid var(--line); border-radius:10px; background:var(--bg); }
+  details.why > summary { cursor:pointer; padding:12px 16px; font-weight:600; font-size:16px; list-style-position:inside; }
+  details.why[open] > summary { border-bottom:1px solid var(--line); }
+  .why-body { padding:16px 18px 18px; }
+  .loopsvg { display:block; max-width:400px; margin:0 auto 12px; }
+  .chain { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0 16px; }
+  .node { font-family:var(--mono); font-size:14px; padding:6px 10px; border-radius:8px; border:1px solid var(--line2);
     background:var(--surface); white-space:nowrap; }
-  .node .muted { font-family:var(--sans); font-size:12px; }
-  .node.support { border-left:3px solid var(--support); } .node.billing { border-left:3px solid var(--billing); }
-  .node.candidate { border-color:var(--block); color:var(--block); background:var(--block-bg); text-decoration:line-through; }
-  .node.candidate .muted { text-decoration:none; }
+  .node .muted { font-family:var(--sans); font-size:13px; }
+  .node.support { border-left:4px solid var(--support); } .node.billing { border-left:4px solid var(--billing); }
+  .node.candidate { border-color:var(--red); color:var(--block); background:var(--block-bg); }
   .arrow { color:var(--ink3); }
-  .why ul { margin:0; padding-left:18px; }
-  .why li { font-size:13.5px; color:var(--ink2); margin:3px 0; }
+  .why-body ul { margin:0; padding-left:20px; }
+  .why-body li { font-size:15px; color:var(--ink2); margin:4px 0; }
 
   /* Agent identity */
   .who { font-weight:600; }
@@ -158,42 +148,46 @@
   .who.evidence { color:var(--evidence); } .who.reviewer { color:var(--ink); }
 
   /* Timeline */
-  .timeline-panel { margin-top:16px; }
-  .timeline { max-height:380px; overflow:auto; }
-  .ev { display:grid; grid-template-columns:44px 156px minmax(0,1fr); gap:12px; align-items:center;
-    padding:8px 0; border-bottom:1px solid var(--line); }
+  .timeline { max-height:440px; overflow:auto; }
+  .ev { display:grid; grid-template-columns:48px 170px minmax(0,1fr); gap:16px; align-items:center;
+    padding:12px 0; border-bottom:1px solid var(--line); font-size:16px; }
   .ev:last-child { border-bottom:none; }
-  .ev .t { font-family:var(--mono); color:var(--ink3); font-size:13px; }
-  .ev .body { font-size:14px; } .ev .body b { font-family:var(--mono); font-weight:500; font-size:13.5px; }
-  .ev .body .d { color:var(--ink3); }
-  .ev .sub { font-family:var(--mono); font-size:12px; color:var(--ink3); margin-right:6px; }
-  .tag { font-family:var(--mono); font-size:12px; padding:2px 8px; border-radius:5px; text-align:center; white-space:nowrap;
-    border:1px solid var(--line2); color:var(--ink2); background:var(--surface); }
+  .ev .t { font-family:var(--mono); color:var(--ink3); font-size:15px; }
+  .ev .body b { font-family:var(--mono); font-weight:500; font-size:15px; }
+  .ev .body .d { color:var(--ink3); font-size:15px; }
+  .ev .sub { font-family:var(--mono); font-size:14px; color:var(--ink3); margin-right:8px; }
+  .tag { font-family:var(--mono); font-size:13px; padding:3px 10px; border-radius:6px; text-align:center; white-space:nowrap;
+    border:1px solid var(--line2); color:var(--ink2); }
   .tag.committed { color:var(--ink); }
   .tag.incident_open { background:var(--block); border-color:var(--block); color:#fff3e1; }
   .tag.blocked_cooldown, .tag.blocked_by_resolution { color:var(--block); border-color:var(--block); }
-  .tag.evidence_change { color:var(--ink); background:var(--evidence-bg); border-color:var(--line2); }
+  .tag.evidence_change { background:var(--sunken); }
   .tag.reviewer { background:var(--blue); border-color:var(--blue); color:#fff3e1; }
   .tag.stale, .tag.no_op { color:var(--ink3); border-style:dashed; }
 
   /* Limitations */
-  .limits { margin-top:48px; border-top:1px solid var(--line2); padding-top:24px; display:grid;
-    grid-template-columns:220px minmax(0,1fr); gap:24px; }
-  .limits ul { margin:0; padding-left:18px; color:var(--ink2); font-size:14px; columns:2; column-gap:40px; }
-  .limits li { margin:0 0 8px; break-inside:avoid; }
+  .limits ul { margin:0; padding-left:22px; color:var(--ink2); max-width:760px; }
+  .limits li { margin-bottom:10px; }
 
-  @media (max-width: 900px) {
-    .hero { grid-template-columns:1fr; gap:20px; padding:36px 0 28px; }
+  @media (max-width: 960px) {
     .console { grid-template-columns:1fr; }
-    .status { margin-left:0; }
-    .limits { grid-template-columns:1fr; } .limits ul { columns:1; }
+    .btns { margin-left:0; }
   }
-  @media (max-width: 620px) {
-    .wrap { padding:0 14px 48px; }
-    .top { flex-direction:column; align-items:flex-start; }
+  @media (max-width: 640px) {
+    body { font-size:16px; }
+    .wrap { padding:0 18px 64px; }
+    .top { flex-direction:column; align-items:flex-start; gap:4px; }
+    .hero { padding:40px 0 56px; }
+    section.block { margin-bottom:64px; }
     .race { grid-template-columns:1fr; }
-    .toolbar { position:static; }
-    .ev { grid-template-columns:40px 1fr; gap:4px 10px; }
+    .lane, .panel { padding:20px; }
+    .toolbar { padding:16px; }
+    .field { flex:1 1 100%; }
+    .lane .mini { height:auto; max-height:236px; }
+    .field select, .field input { width:100%; }
+    .resolve { grid-template-columns:1fr 1fr; } .resolve input { grid-column:1 / -1; }
+    .evbar { grid-template-columns:1fr; }
+    .ev { grid-template-columns:44px 1fr; gap:6px 12px; }
     .ev .body { grid-column:1 / -1; overflow-wrap:anywhere; }
   }
   @media (prefers-reduced-motion: reduce) { .mrow { animation:none; } }
@@ -201,41 +195,38 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
+  <header class="top">
     <div class="brand">
       <svg class="mark" viewBox="0 0 30 30" aria-hidden="true">
-        <path d="M5 11a10 10 0 0 1 17-5" fill="none" stroke="#2e4c8c" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M25 19a10 10 0 0 1-17 5" fill="none" stroke="#8a5a12" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M5 11a10 10 0 0 1 17-5" fill="none" stroke="#2e4c8c" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M25 19a10 10 0 0 1-17 5" fill="none" stroke="#8a5a12" stroke-width="2.6" stroke-linecap="round"/>
         <rect x="11" y="11" width="8" height="8" rx="1.5" fill="#fa2d1a"/>
       </svg>
       <h1>Conflicting-Agent Control</h1>
     </div>
     <span class="simlabel" id="simLabel">Scripted simulation — event-driven rule-based workers</span>
-  </div>
+  </header>
 
   <section class="hero">
-    <p class="claim">Left alone, a support agent and a billing agent sent one customer <span class="n bad" id="mUnprot">—</span> access notifications. With evidence-aware control, they sent <span class="n good" id="mProt">—</span>.</p>
-    <aside>
-      <p>Each agent follows its own rule and has permission to act. Together they keep undoing each other. The control layer blocks the next conflicting write before it runs, then hands the decision to a person.</p>
-      <p class="metricNote" id="metricNote">Run Scenario A once unprotected and once evidence-aware to fill in these numbers.</p>
-    </aside>
+    <p class="claim">Left alone, two agents sent one customer <span class="n bad" id="mUnprot">—</span> access notifications. With control, <span class="n good" id="mProt">—</span>.</p>
+    <p class="lede">A support agent and a billing agent each follow their own rule, and keep undoing each other. The control layer stops the next conflicting change before it runs and asks a person to decide.</p>
+    <p class="metricNote" id="metricNote">Run Scenario A once unprotected and once evidence-aware to fill in these numbers.</p>
   </section>
 
-  <section class="race-wrap">
-    <div class="section-head">
-      <h2>Same seed, both modes</h2>
-      <p>Two real runs of the selected scenario, replayed side by side.</p>
+  <section class="block">
+    <div class="block-head">
+      <div><h2>Same customer, both modes</h2><p>Two real runs, replayed side by side.</p></div>
       <button class="primary" id="btnRace">Run the race</button>
     </div>
     <div class="race">
       <div class="lane" id="laneL">
-        <div class="lh"><span class="mode">Unprotected</span><span class="muted">no conflict protection</span></div>
+        <span class="mode">Unprotected</span>
         <div class="bignum"><span id="raceLnum">0</span><small>notifications</small></div>
         <div class="state" id="raceLstate">Not run yet</div>
         <div class="mini" id="raceLmini"></div>
       </div>
       <div class="lane" id="laneR">
-        <div class="lh"><span class="mode">Evidence-aware</span><span class="muted">deterministic detector</span></div>
+        <span class="mode">Evidence-aware control</span>
         <div class="bignum"><span id="raceRnum">0</span><small>notifications</small></div>
         <div class="state" id="raceRstate">Not run yet</div>
         <div class="mini" id="raceRmini"></div>
@@ -243,83 +234,83 @@
     </div>
   </section>
 
-  <div class="console-head">
-    <h2>Live console</h2>
-    <span class="muted" style="font-size:14px">Step a scenario, inject business facts, and make the reviewer call.</span>
-  </div>
-  <div class="toolbar">
-    <div class="field"><label for="scenario">Scenario</label>
-      <select id="scenario">
-        <option value="A">A: Emergent conflict</option>
-        <option value="B">B: Reversal vs cooldown</option>
-        <option value="C">C: Unrelated work</option>
-        <option value="D">D: Evidence invalidates</option>
-      </select>
+  <section class="block">
+    <div class="block-head">
+      <div><h2>Live console</h2><p>Run a scenario, add business facts, and make the reviewer's call.</p></div>
     </div>
-    <div class="field"><label for="mode">Mode</label>
-      <select id="mode">
-        <option value="unprotected">Unprotected</option>
-        <option value="evidence_aware" selected>Evidence-aware</option>
-        <option value="cooldown">Fixed cooldown</option>
-      </select>
-    </div>
-    <div class="field"><label for="cap">Cap</label><input id="cap" type="number" value="8" min="1"></div>
-    <div class="btns">
-      <button class="primary" id="btnNew">New run</button>
-      <button id="btnStart">Start</button>
-      <button id="btnStep">Step</button>
-      <button id="btnStop">Stop</button>
-      <button id="btnReset">Reset</button>
+    <div class="toolbar">
+      <div class="field"><label for="scenario">Scenario</label>
+        <select id="scenario">
+          <option value="A">A: Emergent conflict</option>
+          <option value="B">B: Reversal vs cooldown</option>
+          <option value="C">C: Unrelated work</option>
+          <option value="D">D: Evidence invalidates</option>
+        </select>
+      </div>
+      <div class="field"><label for="mode">Mode</label>
+        <select id="mode">
+          <option value="unprotected">Unprotected</option>
+          <option value="evidence_aware" selected>Evidence-aware</option>
+          <option value="cooldown">Fixed cooldown</option>
+        </select>
+      </div>
+      <div class="field"><label for="cap">Cap</label><input id="cap" type="number" value="8" min="1"></div>
+      <div class="btns">
+        <button class="primary" id="btnNew">New run</button>
+        <button id="btnStart">Start</button>
+        <button id="btnStep">Step</button>
+        <button id="btnStop">Stop</button>
+        <button id="btnReset">Reset</button>
+      </div>
     </div>
     <div class="status">
-      <div class="stat"><span>Virtual time</span><span><b id="vt">—</b> s</span></div>
-      <div class="stat"><span>Notifications</span><span><b id="mNow">0</b> agent, <b id="mReviewer">0</b> reviewer</span></div>
-      <div class="stat"><span>Run</span><span id="runStatus">no run</span></div>
+      <span>Run: <span id="runStatus">none yet</span></span>
+      <span>Time: <b id="vt">—</b> s</span>
+      <span>Notifications: <b id="mNow">0</b> from agents, <b id="mReviewer">0</b> from reviewer</span>
     </div>
-  </div>
-  <p class="err" id="apiErr" role="alert"></p>
+    <p class="err" id="apiErr" role="alert"></p>
 
-  <div class="console">
-    <section class="panel"><h2>Incident and review</h2><div id="incidents"><p class="empty">No incidents.</p></div></section>
-    <div class="stack">
-      <section class="panel"><div id="subA"><p class="empty">Start a run to see subscription state.</p></div>
-        <div class="evbar" title="Simulates a trusted business-system event, not a worker action">
-          <span class="lbl">Trusted business fact</span>
-          <select id="evSub" aria-label="Subscription"></select>
-          <select id="evFact" aria-label="Trusted fact">
-            <option value="payment_received">Payment received</option>
-            <option value="invoice_overdue">Invoice became overdue</option>
-            <option value="invoice_voided">Invoice voided</option>
-            <option value="case_closed">Support case closed</option>
-            <option value="case_reopened">Support case reopened</option>
-            <option value="eligibility_on">Eligibility enabled</option>
-            <option value="eligibility_off">Eligibility disabled</option>
-          </select>
-          <button id="btnEvidence">Apply</button>
-        </div>
-        <p class="err" id="evErr" role="alert"></p>
-      </section>
-      <section class="panel" id="subBRow" style="display:none">
-        <div id="subB"></div>
-        <p class="muted" style="margin:12px 0 0;font-size:13px">Unrelated work keeps running while subscription A waits for review.</p>
-      </section>
+    <div class="console">
+      <section class="panel"><h2>Incident and review</h2><div id="incidents"><p class="empty">No incidents.</p></div></section>
+      <div class="stack">
+        <section class="panel"><div id="subA"><p class="empty">Start a run to see the customer's subscription.</p></div>
+          <div class="evbar" title="Simulates a trusted business-system event, not a worker action">
+            <span class="lbl">Add a business fact</span>
+            <select id="evSub" aria-label="Subscription"></select>
+            <select id="evFact" aria-label="Business fact">
+              <option value="payment_received">Payment received</option>
+              <option value="invoice_overdue">Invoice became overdue</option>
+              <option value="invoice_voided">Invoice voided</option>
+              <option value="case_closed">Support case closed</option>
+              <option value="case_reopened">Support case reopened</option>
+              <option value="eligibility_on">Eligibility enabled</option>
+              <option value="eligibility_off">Eligibility disabled</option>
+            </select>
+            <button id="btnEvidence">Apply</button>
+          </div>
+          <p class="err" id="evErr" role="alert"></p>
+        </section>
+        <section class="panel" id="subBRow" style="display:none">
+          <div id="subB"></div>
+          <p class="muted" style="margin:16px 0 0;font-size:15px">Unrelated work keeps running while subscription A waits for review.</p>
+        </section>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <section class="panel timeline-panel">
-    <div class="section-head" style="margin-bottom:6px"><h2>Event timeline</h2>
-      <p>Committed writes, blocked proposals, business facts and reviewer decisions, newest first.</p></div>
-    <div class="timeline" id="timeline"><p class="empty">No events yet.</p></div>
+  <section class="block">
+    <div class="block-head"><div><h2>Event timeline</h2><p>Newest first.</p></div></div>
+    <section class="panel"><div class="timeline" id="timeline"><p class="empty">No events yet.</p></div></section>
   </section>
 
   <section class="limits">
-    <h2>What this prototype does not show</h2>
+    <h2 style="margin-bottom:18px">What this prototype does not show</h2>
     <ul>
       <li>It is a scripted simulation of two rule-based workers, not live AI agents.</li>
-      <li>It watches one inverse pair on one field (restore and suspend on <code>access_status</code>). Alternation is not proof of causation.</li>
-      <li>Two transitions run before the intervention. Slow, cross-field or multi-agent conflicts are out of scope.</li>
-      <li>Evidence is trusted only because the backend owns the mock fact handlers. New evidence during a resolution needs a reviewer.</li>
-      <li>Execution is sequential on SQLite. This is not a concurrency or production-security demonstration, and notification counts are simulated.</li>
+      <li>It watches one pair of opposite actions on one field. Alternation is not proof of causation.</li>
+      <li>Two changes go through before the control steps in. Slower or multi-field conflicts are out of scope.</li>
+      <li>Business facts are trusted only because the backend owns them. New facts during a decision need a reviewer again.</li>
+      <li>It runs sequentially on SQLite, so it is not a concurrency or security demonstration. Notification counts are simulated.</li>
     </ul>
   </section>
 </div>
@@ -390,11 +381,10 @@ function renderSub(el,s){
   el.innerHTML=`<div class="sub-head"><span class="name">${esc(s.label)}</span>${chip(s.access_status)}</div>
   <dl class="facts">
     <dt class="k">Invoice</dt><dd class="v">${s.invoice_status}</dd>
-    <dt class="k">Support case</dt><dd class="v">${s.case_open?"open":"closed"}${s.case_eligible?", eligible for temporary access":""}</dd>
+    <dt class="k">Support case</dt><dd class="v">${s.case_open?"open":"closed"}${s.case_eligible?", eligible":""}</dd>
     <dt class="k">Resolution</dt><dd class="v">${s.resolution?("keep "+s.resolution.chosen_status):'<span class="muted">none</span>'}</dd>
-    <dt class="k">Evidence revision</dt><dd class="v num">${s.evidence_revision}</dd>
-    <dt class="k">Subscription version</dt><dd class="v num">${s.sub_version}</dd>
-  </dl>`;
+  </dl>
+  <div class="tech">Evidence revision <b>${s.evidence_revision}</b>, version <b>${s.sub_version}</b></div>`;
 }
 const who=(w)=>`<span class="who ${w}">${w}</span>`;
 function updateMetricNote(){
@@ -429,17 +419,20 @@ function render(snap){
   const sig=JSON.stringify([snap.incidents, subs.map(s=>[s.sub_version,s.evidence_revision])]);
   if(sig===incSig){} else if(!snap.incidents.length) incEl.innerHTML=`<p class="empty">No incidents.</p>`;
   else incEl.innerHTML=snap.incidents.map(i=>{
-    const ev=i.evidence.map(e=>`<li>${e.text} <span class="muted">(t=${e.virtual_time}s)</span></li>`).join("");
+    // The detector's own entry gets a plain-language line; its full detail sits under "Why this was blocked".
+    const ev=i.evidence.map((e,k)=> k===0 && i.explanation
+      ? `<li>${who(i.explanation.candidate.worker)} tried <code>${i.explanation.candidate.action}</code> again. It would have been change ${i.explanation.reached} in a row with no new business fact.</li>`
+      : `<li>${esc(e.text)} <span class="muted">at ${e.virtual_time}s</span></li>`).join("");
     const s=subs.find(x=>x.id===i.sub_id);
     const head=i.status==="open"
       ? `<span class="needs">Needs reviewer decision</span><span class="inc-meta"><code>${i.reason}</code> on ${esc(s.label)}</span>`
       : `<span>Resolved</span><span class="inc-meta"><code>${i.reason}</code> on ${esc(s.label)}</span>`;
-    const note=i.status==="open"?`<p style="margin:12px 0 0;font-size:14px">Access stays ${chip(s.access_status)} until you decide.</p>
+    const note=i.status==="open"?`<div class="decide"><p>Access stays ${chip(s.access_status)} until you decide.</p>
       <div class="resolve" data-inc="${i.id}" data-ver="${s.sub_version}" data-rev="${s.evidence_revision}">
-        <input placeholder="Reviewer reason (required)" aria-label="Reviewer reason">
+        <input placeholder="Reason for your decision" aria-label="Reason for your decision">
         <button onclick="resolveInc(${i.id},'active')">Keep active</button>
         <button onclick="resolveInc(${i.id},'suspended')">Keep suspended</button>
-      </div><p class="err" id="err-${i.id}" role="alert"></p>`:"";
+      </div><p class="err" id="err-${i.id}" role="alert"></p></div>`:"";
     return `<div class="incident ${i.status}"><div class="hd">${head}</div><ul>${ev}</ul>${whyBlocked(i.explanation)}${note}</div>`;
   }).join("");
   incSig=sig;
@@ -483,13 +476,11 @@ function whyBlocked(ex){
   const cand = `<span class="node candidate ${ex.candidate.worker}">${ex.candidate.action}<br><span class="muted">${ex.candidate.worker}, blocked</span></span>`;
   const nodes = [...chain, cand].join('<span class="arrow">→</span>');
   const reasons = ex.reasons.map(r=>`<li>${r}</li>`).join("");
-  return `<div class="why">
-    <div class="wt">Why this was blocked</div>
+  return `<details class="why"><summary>Why this was blocked</summary><div class="why-body">
     ${loopDiagram(ex)}
-    <div class="muted" style="font-size:13px">This run's chain:</div>
     <div class="chain">${nodes}</div>
     <ul>${reasons}</ul>
-  </div>`;
+  </div></details>`;
 }
 
 // ---- #1 A/B race (plays back two real runs of the same seed) ----
