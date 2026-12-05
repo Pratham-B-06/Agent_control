@@ -2,7 +2,7 @@
 ## Final Hackathon Idea and Implementation Plan
 
 **Problem statement:** PS 2.1 — AI Agent Safety and Control  
-**Status:** Finalized specification. Milestones 1–3 are implemented and tested; Milestone 4 (verification) is in progress — see README.md.  
+**Status:** Finalized specification. Milestones 1–4 are implemented and verified; the §20 Definition of Done is met — see README.md.  
 **Scope:** A small, event-driven simulation with two rule-based agents and one dashboard.  
 **Relationship to earlier documents:** This document supersedes the earlier implementation plan and incorporates the settled design decisions.  
 **Delivery assumptions:** A 12–48-hour hackathon is the planning context, not a delivery guarantee; team size and experience remain unknown.
@@ -583,16 +583,16 @@ Do not describe simulated notification counts as real customer outcomes. Do not 
 
 The project is ready to present when:
 
-- [ ] Workers react to facts and events rather than a prescribed action sequence.
-- [ ] Protected mode records exactly 2 notifications in the seeded conflict test.
-- [ ] The third candidate transition is blocked before execution.
-- [ ] The cooldown comparison is deterministic under the virtual clock.
-- [ ] Evidence revisions reset the chain and create incidents only under the specified conditions.
-- [ ] Incidents are the sole pause mechanism.
-- [ ] Contradictory resolution proposals log once and workers wait.
-- [ ] Reviewer resolution and evidence changes use the existing incident path.
-- [ ] Unrelated work continues during an incident.
-- [ ] Backend tests and manual browser flows pass.
-- [ ] The interface labels simulation mode and displays measured results honestly.
+- [x] Workers react to facts and events rather than a prescribed action sequence.
+- [x] Protected mode records exactly 2 notifications in the seeded conflict test.
+- [x] The third candidate transition is blocked before execution.
+- [x] The cooldown comparison is deterministic under the virtual clock.
+- [x] Evidence revisions reset the chain and create incidents only under the specified conditions.
+- [x] Incidents are the sole pause mechanism.
+- [x] Contradictory resolution proposals log once and workers wait.
+- [x] Reviewer resolution and evidence changes use the existing incident path.
+- [x] Unrelated work continues during an incident.
+- [x] Backend tests and manual browser flows pass.
+- [x] The interface labels simulation mode and displays measured results honestly.
 
 **Final scope principle:** Build a small, convincing demonstration of interacting agent policies and evidence-aware intervention—not a general-purpose agent-security platform.

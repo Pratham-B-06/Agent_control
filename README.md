@@ -59,6 +59,6 @@ frontend/  index.html (one vanilla page, polls the snapshot)
 tests/     pytest core tests (written before implementation)
 ```
 
-Milestones 1–3 are complete (SPEC §16): reviewer resolution and trusted-evidence
-endpoints and controls, scenarios C/D, and the SPEC §15 test list. Milestone 4
-(manual browser verification, SPEC §17) is next.
+Milestones 1–4 are complete (SPEC §16) and the SPEC §20 Definition of Done is met.
+The SPEC §17 browser checklist was run in Chromium at desktop (1280px) and mobile
+(390px) widths, from a clean database, with a throwaway script kept outside the repo.

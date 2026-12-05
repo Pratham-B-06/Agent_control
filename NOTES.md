@@ -95,3 +95,21 @@ or new operation pairs).
 - **Incident panel redraws only when incidents or versions change**, so the 1s poll
   never wipes a reason being typed. The resolve request sends the versions shown when
   the panel was drawn.
+
+## Milestone 4 — verification
+
+Browser checklist (SPEC §17) run headless in Chromium from a clean DB, 27/27 checks,
+three consecutive runs. Regressions found and fixed:
+
+- **Stop never worked.** `stop()` SQL had `NOT IN ('capped',)` (trailing comma → SQLite
+  syntax error, HTTP 500). Now `status != 'capped'`; covered by `test_stop_halts_run`.
+- **Refresh lost the run.** The page now loads the server's current run on startup.
+- **Silent backend errors.** Toolbar actions show "Backend error: …"; a failing poll
+  shows "Backend unreachable — retrying…" and clears on recovery.
+- **Stale poll paint.** A poll that started before a button action is discarded, so an
+  in-flight response cannot briefly overwrite newer state.
+- **Headline metric polluted.** Only Scenario A runs that finished on their own (idle
+  or capped) update the unprotected/protected tiles; stopped runs and B/C/D are ignored.
+- **Mobile timeline clipped.** At ≤820px timeline rows stack and wrap.
+- **Limitations panel** added at the bottom of the page (SPEC §18 step 8, §19), so the
+  demo's limitations are on screen rather than in a separate slide.

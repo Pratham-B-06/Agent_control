@@ -185,6 +185,8 @@
     .race { grid-template-columns: 1fr; gap:10px; }
     .vs { padding:4px 0; } .vs span { width:36px; height:36px; }
     .toolbar { padding:12px; }
+    .ev { grid-template-columns: 40px 1fr; gap:6px 10px; }
+    .ev .body { grid-column: 1 / -1; overflow-wrap:anywhere; }
   }
 </style>
 </head>
@@ -230,6 +232,7 @@
       <span class="pill">virtual time <b id="vt">—</b>s</span>
       <span class="pill" id="runStatus">no run</span>
     </div>
+    <p class="err" id="apiErr" role="alert"></p>
   </header>
 
   <div class="eyebrow"><span>Headline metric</span></div>
@@ -292,13 +295,25 @@
   <section class="panel"><h2>Committed actions · blocked proposals · evidence · reviews</h2>
     <div class="timeline" id="timeline"><p class="empty">No events yet.</p></div>
   </section>
+
+  <div class="eyebrow"><span>Limitations</span></div>
+  <section class="panel"><h2>What this prototype does not show</h2>
+    <ul class="muted" style="margin:0;padding-left:18px;line-height:1.7;font-size:14px">
+      <li>Scripted simulation of two rule-based workers — not live AI agents.</li>
+      <li>One inverse pair on one field (restore ↔ suspend on <code>access_status</code>); same-field alternation, not proof of causation.</li>
+      <li>Two transitions execute before the intervention; slow, cross-field, or multi-agent conflicts are out of scope.</li>
+      <li>Evidence is trusted only because the backend owns the mock fact handlers; new evidence during a resolution needs a reviewer.</li>
+      <li>Sequential SQLite execution — not a concurrency or production-security demonstration. Notification counts are simulated.</li>
+    </ul>
+  </section>
 </div>
 
 <script>
 const $ = (id) => document.getElementById(id);
-let runId = null, poll = null, incSig = "";
+let runId = null, poll = null, incSig = "", actSeq = 0;
 
 async function api(path, method="GET", body){
+  if(method!=="GET") actSeq++;
   const opts={ method, headers:{ "Content-Type":"application/json" } };
   if (body) opts.body=JSON.stringify(body);
   const r=await fetch(path,opts);
@@ -324,7 +339,10 @@ async function reset(){ if(runId) render(await api(`/api/runs/${runId}/reset`,"P
 // Polling only READS the snapshot — it never advances workers (SPEC 5, 13).
 function startPolling(){
   if(poll) clearInterval(poll);
-  poll=setInterval(async()=>{ if(!runId) return; try{ render(await api(`/api/dashboard?run_id=${runId}`)); }catch(e){} },1000);
+  poll=setInterval(async()=>{ if(!runId) return;
+    // Drop a poll that started before the latest action, so it cannot paint stale state.
+    try{ const a=actSeq, snap=await api(`/api/dashboard?run_id=${runId}`); if(a===actSeq) render(snap); if($("apiErr").dataset.poll){ $("apiErr").textContent=""; delete $("apiErr").dataset.poll; } }
+    catch(e){ $("apiErr").textContent="Backend unreachable — retrying…"; $("apiErr").dataset.poll=1; } },1000);
 }
 
 const esc=(t)=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -372,7 +390,8 @@ function render(snap){
   $("mNow").textContent=snap.notifications.worker;
   $("mReviewer").textContent=snap.notifications.reviewer;
 
-  if(r.idle || ["stopped","capped"].includes(r.status)){
+  // Headline compares Scenario A runs that finished on their own, not stopped or other scenarios.
+  if(r.scenario==="A" && (r.idle || r.status==="capped")){
     if(r.mode==="unprotected"){ $("mUnprot").textContent=snap.notifications.worker; localStorage.setItem("mUnprot",snap.notifications.worker); }
     if(r.mode==="evidence_aware"){ $("mProt").textContent=snap.notifications.worker; localStorage.setItem("mProt",snap.notifications.worker); }
   }
@@ -503,8 +522,13 @@ async function runRace(){
   btn.disabled=false; btn.textContent="▶ Run the race again"; racing=false;
 }
 
-$("btnNew").onclick=newRun; $("btnStart").onclick=start; $("btnStep").onclick=step;
-$("btnStop").onclick=stop; $("btnReset").onclick=reset; $("btnRace").onclick=runRace;
+// Toolbar actions report failures on the page instead of failing silently.
+const guard=(f)=>async()=>{ $("apiErr").textContent=""; try{ await f(); }catch(e){ $("apiErr").textContent="Backend error: "+e.message; } };
+$("btnNew").onclick=guard(newRun); $("btnStart").onclick=guard(start); $("btnStep").onclick=guard(step);
+$("btnStop").onclick=guard(stop); $("btnReset").onclick=guard(reset);
+$("btnRace").onclick=guard(async()=>{ try{ await runRace(); }finally{ racing=false; $("btnRace").disabled=false; } });
+// A refresh picks up the server's current run instead of starting empty.
+api("/api/dashboard").then(s=>{ if(s.run){ runId=s.run.id; render(s); startPolling(); } }).catch(()=>{});
 $("btnEvidence").onclick=applyEvidence;
 $("mUnprot").textContent=localStorage.getItem("mUnprot")||"—";
 $("mProt").textContent=localStorage.getItem("mProt")||"—";

@@ -184,3 +184,12 @@ def test_http_resolve_and_evidence(monkeypatch):
     assert client.post(f"/api/runs/{run}/evidence", json={"sub_id": "sub_A", "fact": "nope"}).status_code == 400
     assert client.post(f"/api/runs/{run}/evidence", json={"sub_id": "sub_Z", "fact": "case_closed"}).status_code == 404
     assert client.post("/api/runs/nope/evidence", json={"sub_id": "sub_A", "fact": "case_closed"}).status_code == 404
+
+
+def test_stop_halts_run(engine):
+    run = engine.create_run(COOLDOWN, "B", cooldown=30)
+    engine.step(run)
+    engine.stop(run)
+    snap = engine.step(run)
+    assert snap["run"]["status"] == "stopped"
+    assert [e["virtual_time"] for e in snap["timeline"]] == [0]

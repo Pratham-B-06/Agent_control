@@ -111,8 +111,8 @@ class Engine:
     def stop(self, run_id):
         with self.lock:
             self.conn.execute(
-                "UPDATE runs SET status='stopped' WHERE id=? AND status NOT IN "
-                "('capped',)", (run_id,))
+                "UPDATE runs SET status='stopped' WHERE id=? AND status != 'capped'",
+                (run_id,))
             self.conn.commit()
 
     # ---- stepping ------------------------------------------------------
