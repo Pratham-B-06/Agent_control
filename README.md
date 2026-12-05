@@ -44,7 +44,12 @@ Open http://127.0.0.1:8000 .
    `agent_conflict` incident opens.
 3. Scenario **B** in **Fixed cooldown** vs **Evidence-aware** — the cooldown blocks the
    legitimate reversal at virtual 6s; the evidence-aware detector allows it.
-4. Repeatedly poll/refresh — the timeline never grows from reading the dashboard.
+4. Scenario **C**, **Evidence-aware** — A's conflict is blocked while billing still
+   suspends unrelated subscription B.
+5. Scenario **D**, **Evidence-aware** — after the block, give a reason and click **Keep
+   suspended**, then apply **Payment received**: the resolution is invalidated and an
+   `evidence_change` incident asks for a new decision; access stays suspended.
+6. Repeatedly poll/refresh — the timeline never grows from reading the dashboard.
 
 ## Layout
 
@@ -54,5 +59,6 @@ frontend/  index.html (one vanilla page, polls the snapshot)
 tests/     pytest core tests (written before implementation)
 ```
 
-Milestones 1 and 2 are complete (SPEC §16). Milestone 3 (reviewer resolution API,
-evidence API, scenarios C/D, remaining tests) is not started.
+Milestones 1–3 are complete (SPEC §16): reviewer resolution and trusted-evidence
+endpoints and controls, scenarios C/D, and the SPEC §15 test list. Milestone 4
+(manual browser verification, SPEC §17) is next.

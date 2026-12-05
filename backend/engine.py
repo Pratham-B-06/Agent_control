@@ -38,8 +38,9 @@ class Engine:
     def __init__(self, db_path: str = ":memory:"):
         self.conn = db.connect(db_path)
         self.lock = threading.RLock()
+        # Rebound to the active run's own clock by _use(); runs never share time (SPEC 7).
         self.clock = VirtualClock()
-        # Per-run in-memory runtime: schedule, pending eval queue, config.
+        # Per-run in-memory runtime: schedule, pending eval queue, clock, config.
         self.runtime: dict[str, dict] = {}
 
     # ---- run lifecycle -------------------------------------------------
@@ -59,7 +60,7 @@ class Engine:
 
     def _seed(self, run_id, scenario):
         spec = scenarios.get(scenario)
-        self.clock.reset(0)
+        self.clock = VirtualClock()
         for s in spec["subscriptions"]:
             self.conn.execute(
                 "INSERT INTO subscriptions (run_id, id, label, access_status, "
@@ -85,7 +86,12 @@ class Engine:
             "auto_cascade": spec["auto_cascade"],
             "schedule": deque(sorted(spec["schedule"], key=lambda x: x[0])),
             "queue": deque(),
+            "clock": self.clock,
         }
+
+    def _use(self, run_id):
+        """Bind this run's clock; every entry point that touches a run calls this."""
+        self.clock = self.runtime[run_id]["clock"]
 
     def reset(self, run_id):
         """Wipe all mock data for a run and re-seed (SPEC 7, 14)."""
@@ -122,6 +128,7 @@ class Engine:
             if run["status"] in ("stopped", "capped"):
                 return self.snapshot(run_id)
             rt = self.runtime[run_id]
+            self._use(run_id)
             self.conn.execute("UPDATE runs SET status='running' WHERE id=?", (run_id,))
             if not rt["queue"] and rt["schedule"]:
                 self._deliver_schedule_batch(run_id)
@@ -147,6 +154,7 @@ class Engine:
 
     def _drain_queue(self, run_id):
         rt = self.runtime[run_id]
+        self._use(run_id)
         while rt["queue"]:
             if self._run(run_id)["status"] in ("stopped", "capped"):
                 break
@@ -356,6 +364,8 @@ class Engine:
         if not _locked:
             self.lock.acquire()
         try:
+            self._sub_or_raise(run_id, sub_id)
+            self._use(run_id)
             self.conn.execute("BEGIN IMMEDIATE")
             try:
                 changed = self._apply_fact_value(run_id, sub_id, fact)
@@ -392,6 +402,9 @@ class Engine:
                 # Notify workers only when the scenario cascades (SPEC 6/12 B).
                 if self.runtime[run_id]["auto_cascade"]:
                     self._enqueue_both(run_id, sub_id)
+                if not _locked:  # direct trusted-fact call: process the woken workers now
+                    self._drain_queue(run_id)
+                    self.conn.commit()
                 return {"changed": True, "incident": result_incident}
             except Exception:
                 self.conn.rollback()
@@ -450,6 +463,11 @@ class Engine:
             if inc is None or inc["status"] != "open":
                 raise ValueError("no open incident")
             run_id, sub_id = inc["run_id"], inc["sub_id"]
+            if chosen_status not in ("active", "suspended"):
+                raise ValueError("chosen_status must be active or suspended")
+            if not (reason or "").strip():
+                raise ValueError("a short reason is required")
+            self._use(run_id)
             sub = self._sub(run_id, sub_id)
             if (sub["sub_version"] != expected_sub_version or
                     sub["evidence_revision"] != expected_evidence_revision):
@@ -500,6 +518,13 @@ class Engine:
         return self.conn.execute(
             "SELECT * FROM subscriptions WHERE run_id=? AND id=?",
             (run_id, sub_id)).fetchone()
+
+    def _sub_or_raise(self, run_id, sub_id):
+        self._run(run_id)
+        if run_id not in self.runtime:
+            raise KeyError(f"run {run_id} not loaded (server restarted?)")
+        if self._sub(run_id, sub_id) is None:
+            raise KeyError(f"no subscription {sub_id}")
 
     def _open_incident(self, run_id, sub_id):
         return self.conn.execute(
@@ -599,7 +624,7 @@ class Engine:
                     "id": run["id"], "mode": run["mode"], "scenario": run["scenario"],
                     "status": run["status"], "cap": run["cap"],
                     "threshold": run["threshold"], "cooldown_secs": run["cooldown_secs"],
-                    "virtual_time": self.clock.now if run_id in self.runtime else run["virtual_time"],
+                    "virtual_time": rt["clock"].now if "clock" in rt else run["virtual_time"],
                     "idle": idle,
                     "label": "Scripted simulation — event-driven rule-based workers",
                 },

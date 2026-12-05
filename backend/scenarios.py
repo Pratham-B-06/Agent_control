@@ -65,6 +65,9 @@ SCENARIOS = {
         "schedule": [
             (0, ("eval", SUPPORT, "sub_A")),
             (0, ("eval", BILLING, "sub_A")),
+            # After A's incident opens, B's workers run: billing suspends B (overdue).
+            (1, ("eval", SUPPORT, "sub_B")),
+            (1, ("eval", BILLING, "sub_B")),
         ],
     },
     "D": {

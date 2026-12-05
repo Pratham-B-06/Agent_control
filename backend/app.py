@@ -1,7 +1,7 @@
 """FastAPI app: dashboard snapshot, run controls, and the single HTML page (SPEC 14).
 
-Milestone 2 endpoints only: dashboard, runs, step, stop, reset. (resolve/evidence
-arrive in M3.) The gateway stays an internal service, not a public endpoint.
+Endpoints: dashboard, runs, step, stop, reset, evidence, resolve. The gateway stays
+an internal service, not a public endpoint.
 """
 
 from pathlib import Path
@@ -28,6 +28,18 @@ class CreateRun(BaseModel):
     cap: int = 8
     threshold: int = 3
     cooldown: int = 30
+
+
+class Evidence(BaseModel):
+    sub_id: str
+    fact: str
+
+
+class Resolve(BaseModel):
+    chosen_status: str
+    reason: str
+    sub_version: int
+    evidence_revision: int
 
 
 @app.get("/")
@@ -73,3 +85,28 @@ def stop(run_id: str):
 def reset(run_id: str):
     engine.reset(run_id)
     return engine.snapshot(run_id)
+
+
+@app.post("/api/runs/{run_id}/evidence")
+def evidence(run_id: str, body: Evidence):
+    """Trusted mock business-fact change (SPEC 8) — a scenario control, not a worker tool."""
+    try:
+        res = engine.apply_evidence(run_id, body.sub_id, body.fact)
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"result": res, **engine.snapshot(run_id)}
+
+
+@app.post("/api/incidents/{incident_id}/resolve")
+def resolve(incident_id: int, body: Resolve):
+    """One resolution path for agent_conflict and evidence_change incidents (SPEC 11)."""
+    try:
+        return engine.resolve_incident(incident_id, body.chosen_status, body.reason,
+                                       body.sub_version, body.evidence_revision)
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        # Stale versions or a closed incident: the reviewer must reload and decide again.
+        raise HTTPException(409, str(e))

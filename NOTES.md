@@ -72,3 +72,26 @@ or new operation pairs).
   isolation is the existing per-`run_id` separation (SPEC §7), asserted by
   `test_features.py::test_same_seed_both_modes_isolated`. The playback uses real
   recorded results, never hard-coded counts (SPEC §12/§13).
+
+## Milestone 3 — reviewer and edge flows
+
+- **Per-run virtual clock.** Each run owns its `VirtualClock` (in its runtime entry);
+  every entry point binds it before acting. Previously one shared clock meant creating
+  a run (or the A/B race, which drains two runs in parallel) reset time under another
+  run, so its next step raised "clock cannot go backward" (SPEC 7 run isolation).
+- **Direct evidence drains workers.** `POST /evidence` (and any non-scheduled
+  `apply_evidence`) processes the woken workers immediately, mirroring how
+  `resolve_incident` already drains, so the dashboard shows the effect at once.
+- **Scenario C schedule.** Subscription B's workers are evaluated at virtual 1s, after
+  A's incident opens at 0s; billing suspends B (overdue invoice) while A stays blocked.
+- **Scenario D.** Same seed as A; the reviewer and the payment event are driven from
+  the dashboard (resolve keep-suspended, then apply "Payment received").
+- **Resolve validation.** `chosen_status` must be `active`/`suspended` and a non-blank
+  reason is required; stale versions, a closed incident, or bad input return 409 so
+  the reviewer reloads and decides again. Unknown run/subscription returns 404,
+  unsupported fact 400.
+- **Wake-tuple test (#7)** bumps each tuple component with a direct SQL update to
+  isolate it; this is test-only and not a supported runtime path.
+- **Incident panel redraws only when incidents or versions change**, so the 1s poll
+  never wipes a reason being typed. The resolve request sends the versions shown when
+  the panel was drawn.
